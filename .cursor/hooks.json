@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "command": ".cursor/hooks/inject-stage-skill.py",
+        "matcher": "Write|Edit|MultiEdit"
+      }
+    ]
+  }
+}
