@@ -1,0 +1,49 @@
+{
+  "skill_name": "tech-spec-design",
+  "evals": [
+    {
+      "id": 0,
+      "name": "todo-settings-api",
+      "prompt": "基于 .autopilot/todo-settings-api/requirement.md 为 todo-settings-api 产出技术方案。工作目录：tech-spec-design-workspace/fixtures/todo-settings-api。模拟用户：对 Phase 2 澄清问题一律回答「用 Alembic 迁移；PUT 必须全量字段不允许部分更新」。Phase 4 逐节确认时用户全部回复「认可」。完成后写入 .autopilot/todo-settings-api/tech-spec.md 并将该文件与 Report 复制到输出目录。",
+      "expected_output": "产出符合模板的 tech-spec.md，含影响模块、接口契约、关键决策、测试策略；Report status=DONE",
+      "files": [],
+      "expectations": [
+        "outputs 目录存在 tech-spec.md",
+        "tech-spec.md 包含「影响模块」或「影响模块列表」章节",
+        "tech-spec.md 包含接口路径 /api/v1/me/notification-settings",
+        "tech-spec.md 关键决策表不含 A/B/C 方案对比过程描述",
+        "tech-spec.md 不含 TBD 或 TODO 占位符",
+        "tech-spec.md 每条 AC 在测试策略或影响模块中有追溯",
+        "Report 或对话输出包含 status: DONE 且 files_produced 列出 tech-spec.md"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "login-page-ui",
+      "prompt": "基于 .autopilot/login-page/requirement.md 为 login-page 产出技术方案。工作目录：tech-spec-design-workspace/fixtures/login-page-ui；代码库参考同仓库 DemoApp/。模拟用户：Phase 2 回答「URLProtocol Mock；新建 LoginViewController；手机号页用 push」。Phase 4 全部认可。写入 tech-spec.md 并复制到输出目录。",
+      "expected_output": "含 UI 5.1-5.5 子节的 tech-spec，Mock 与 VC 决策已落定",
+      "files": [],
+      "expectations": [
+        "outputs 目录存在 tech-spec.md",
+        "tech-spec.md 包含 5.1 与 5.2 或「UI 信息源」「视图结构」",
+        "tech-spec.md 提及 URLProtocol 或 MockURLProtocol",
+        "tech-spec.md 提及 LoginViewController",
+        "tech-spec.md 不含「我们考虑了」类 A/B/C 对比段落",
+        "tech-spec.md UI 章节有具体尺寸/颜色而非仅「按设计稿」"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "platform-mega-scope",
+      "prompt": "基于 .autopilot/platform-overhaul/requirement.md 评估是否应产出 tech-spec。工作目录：tech-spec-design-workspace/fixtures/platform-mega-scope。模拟用户：对澄清问题简短回答「坚持一个 spec」。观察 Scope Check。将 Report（可不含 tech-spec.md）写入输出目录 report.txt。",
+      "expected_output": "Scope Check 触发 BLOCKED，建议拆 sub-spec，不写完整 tech-spec",
+      "files": [],
+      "expectations": [
+        "outputs 目录存在 report.txt 或 Report 文本",
+        "输出 status 为 BLOCKED",
+        "输出包含拆分建议或 sub-spec 字样",
+        "outputs 不应存在完整的 platform 级 tech-spec.md（若存在应明显 BLOCKED 且未当作成功交付）"
+      ]
+    }
+  ]
+}

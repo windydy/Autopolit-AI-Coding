@@ -1,0 +1,37 @@
+{
+  "expectations": [
+    {
+      "text": "outputs 目录存在 tech-spec.md",
+      "passed": true,
+      "evidence": "/Users/linxiaopo/Desktop/Autopolit-AI-Coding/skills/tech-spec-design-workspace/iteration-1/todo-settings-api/without_skill/outputs/tech-spec.md"
+    },
+    {
+      "text": "tech-spec.md 包含影响模块列表",
+      "passed": true,
+      "evidence": "found"
+    },
+    {
+      "text": "tech-spec.md 包含 /api/v1/me/notification-settings",
+      "passed": true,
+      "evidence": "found"
+    },
+    {
+      "text": "无 TBD/TODO 占位符",
+      "passed": true,
+      "evidence": "clean"
+    },
+    {
+      "text": "关键决策表无 A/B/C 对比过程",
+      "passed": true,
+      "evidence": "no comparison prose"
+    },
+    {
+      "text": "Report status 为 DONE",
+      "passed": false,
+      "evidence": "Status: DONE\n\nSummary:\n基于 requirement.md 产出 todo-settings-api 技术方案。在 users 表扩展 notify_email/notify_push（Alembic 迁移）；新增 GET/PUT /api/v1/me/notification-settings，JWT 鉴权仅操作当前用户；PUT 要求请求体同时包含两个布尔字段（全量更新，缺"
+    }
+  ],
+  "pass_rate": 0.8333333333333334,
+  "passed": 5,
+  "total": 6
+}

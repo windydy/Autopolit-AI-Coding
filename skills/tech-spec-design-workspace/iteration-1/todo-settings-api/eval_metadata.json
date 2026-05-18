@@ -1,0 +1,13 @@
+{
+  "eval_id": 0,
+  "eval_name": "todo-settings-api",
+  "prompt": "基于 requirement.md 为 todo-settings-api 产出技术方案（后端 API，小范围）",
+  "assertions": [
+    "outputs 目录存在 tech-spec.md",
+    "tech-spec.md 包含影响模块列表",
+    "tech-spec.md 包含 /api/v1/me/notification-settings",
+    "无 TBD/TODO 占位符",
+    "关键决策表无 A/B/C 对比过程",
+    "Report status 为 DONE"
+  ]
+}

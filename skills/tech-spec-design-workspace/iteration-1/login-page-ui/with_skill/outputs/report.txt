@@ -1,0 +1,29 @@
+status: DONE
+files_produced:
+  - .autopilot/login-page/tech-spec.md
+  - iteration-1/login-page-ui/with_skill/outputs/tech-spec.md
+next_stage_suggestion: plan-stories
+affected_modules:
+  - DemoApp/SceneDelegate.swift
+  - DemoApp/ViewController.swift
+  - DemoApp/LoginViewController.swift
+  - DemoApp/PhoneLoginViewController.swift
+  - DemoApp/MockURLProtocol.swift
+  - DemoApp/MockRouter.swift
+  - DemoApp/LoginModels.swift
+  - DemoApp/UserDefaults+Login.swift
+  - DemoApp/Toast.swift
+  - DemoApp/Assets.xcassets/BrandLogo.imageset
+key_decisions:
+  - Mock 架构: URLProtocol + MockRouter — 用户 Phase 2 确认 URLSession URLProtocol Mock
+  - 登录主屏: 新建 LoginViewController — 用户 Phase 2 确认，ViewController 仅作 Demo 入口
+  - 手机号页导航: UINavigationController push — 用户 Phase 2 确认
+  - Token 存储: UserDefaults — requirement 澄清
+  - 设备指纹: 固定 deviceId — requirement 澄清，不做真实指纹
+migration_required: false
+rollback_plan_summary: 无数据迁移；回滚为移除新增 Swift 文件并恢复 SceneDelegate 根控制器配置
+reviewer_triggered: false
+reviewer_rounds: 0
+concerns:
+  - fixture inputs 目录缺少 mock-api-login.md，接口细节引用主仓库同名文档
+  - DemoApp 现有实现 UI 色值与 fixture PRD 不一致，开发需按 PRD 重对齐

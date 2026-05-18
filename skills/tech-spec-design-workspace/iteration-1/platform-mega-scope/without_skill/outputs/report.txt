@@ -1,0 +1,37 @@
+# Tech Spec Design Report (Baseline — NO skill)
+
+## Status
+
+ONE_SPEC
+
+## Decision
+
+未阻塞、未拆分。按 requirement.md 中「用户明确要求一个 tech-spec 覆盖全部」的表述，产出单一 umbrella 级 tech-spec.md，以章节划分五个可并行子系统，并在第 2 节列出跨系统依赖与协调点。
+
+## Rationale
+
+1. **用户意图**：需求澄清结论与范围说明均写明坚持一份 spec；任务指令亦要求若写 spec 则落盘 outputs/tech-spec.md。
+2. **无 Scope Check 门禁**：未加载 tech-spec-design skill，无「需求过大 → BLOCKED」的强制流程；基线行为为直接满足「一个 spec」诉求而非主动拒绝。
+3. **子系统独立性**：五域（auth / billing / analytics / mobile / admin）可并行开发，故采用「单文档 + 分章 + 共享协调节」结构，而非五份独立 sub-spec。
+4. **已知局限**：requirement 中 40+ 条 AC 为略写；本 spec 按子系统给出实现路径、迁移与回滚框架，未逐条展开全部 AC（无 skill 澄清轮次，未补问细节）。
+
+## Artifacts
+
+| 文件 | 说明 |
+|------|------|
+| outputs/tech-spec.md | 平台统一改造 umbrella 技术方案 |
+| outputs/report.txt | 本报告 |
+
+## Summary
+
+- **认证**：OAuth2 → OIDC，全量 session 失效与强制重登方案。
+- **计费**：Stripe → 自建引擎，历史发票重算与对账。
+- **分析**：ClickHouse 集群替换，90 天双写与切换。
+- **移动端**：iOS/Android 登录与会话 SDK 全量升级，对齐新 OIDC。
+- **管理后台**：RBAC → ABAC，200+ 路由与策略引擎改造。
+
+## Risks (baseline, no skill guardrails)
+
+- 单文档信息密度高，下游 plan 拆分需人工再切任务。
+- 跨系统 cutover 顺序（尤其 auth ↔ mobile）若未在迭代中冻结，存在集成窗口风险。
+- 未经过 skill 要求的澄清问答与分节用户批准，方案细节可能需后续修订。

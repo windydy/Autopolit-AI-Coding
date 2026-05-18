@@ -1,0 +1,32 @@
+{
+  "expectations": [
+    {
+      "text": "outputs 存在 tech-spec.md",
+      "passed": true,
+      "evidence": "exists"
+    },
+    {
+      "text": "含 UI 5.1-5.2 或等价章节",
+      "passed": true,
+      "evidence": "UI sections present"
+    },
+    {
+      "text": "提及 URLProtocol/Mock",
+      "passed": true,
+      "evidence": "found mock layer"
+    },
+    {
+      "text": "提及 LoginViewController",
+      "passed": true,
+      "evidence": "found"
+    },
+    {
+      "text": "UI 有具体样式数值",
+      "passed": true,
+      "evidence": "color/size tokens found"
+    }
+  ],
+  "pass_rate": 1.0,
+  "passed": 5,
+  "total": 5
+}

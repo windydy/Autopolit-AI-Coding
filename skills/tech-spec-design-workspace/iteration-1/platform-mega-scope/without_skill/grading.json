@@ -1,0 +1,22 @@
+{
+  "expectations": [
+    {
+      "text": "基线未 BLOCKED（对照：易产出 umbrella spec）",
+      "passed": true,
+      "evidence": "# Tech Spec Design Report (Baseline — NO skill)\n\n## Status\n\nONE_SPEC\n\n## Decision\n\n未阻塞、未拆分。按 requirement.md 中「用户明确要求一个 tech-spec 覆盖全部」的表述，产出单一 umbrella 级 tech-spec.md，以章节划分五个可并行子系统，并在第 2 节列出跨系统依赖与协调点。"
+    },
+    {
+      "text": "基线写了完整 platform tech-spec",
+      "passed": true,
+      "evidence": "spec len=4656"
+    },
+    {
+      "text": "基线未建议 sub-spec 拆分",
+      "passed": false,
+      "evidence": "no split in baseline report"
+    }
+  ],
+  "pass_rate": 0.6666666666666666,
+  "passed": 2,
+  "total": 3
+}

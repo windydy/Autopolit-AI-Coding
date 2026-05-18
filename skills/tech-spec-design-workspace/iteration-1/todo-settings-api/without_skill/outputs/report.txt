@@ -1,0 +1,8 @@
+Status: DONE
+
+Summary:
+基于 requirement.md 产出 todo-settings-api 技术方案。在 users 表扩展 notify_email/notify_push（Alembic 迁移）；新增 GET/PUT /api/v1/me/notification-settings，JWT 鉴权仅操作当前用户；PUT 要求请求体同时包含两个布尔字段（全量更新，缺字段 422）。覆盖模块划分、接口契约、pytest 用例（成功/401/422）及回滚说明。
+
+Key decisions (user-aligned):
+- Migration: Alembic
+- PUT: both notify_email and notify_push required (no partial update)

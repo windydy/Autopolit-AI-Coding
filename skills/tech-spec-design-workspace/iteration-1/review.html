@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #b0aea5;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --green: #788c5d;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .output-file-content .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .output-file-content .download-link:hover {
+      background: var(--border);
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: 'Poppins', sans-serif;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    /* ---- Done overlay ---- */
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible {
+      display: flex;
+    }
+    .done-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="height:100vh; display:flex; flex-direction:column;">
+    <div class="header">
+      <div>
+        <h1>Eval Review: <span id="skill-name"></span></h1>
+        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <div class="view-tabs" id="view-tabs" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')">Outputs</button>
+      <button class="view-tab" onclick="switchView('benchmark')">Benchmark</button>
+    </div>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <div class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-header">Prompt <span class="config-badge" id="config-badge" style="display:none;"></span></div>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="section-header">Output</div>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">No output files found</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="togglePrevOutputs()">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            Previous Output
+          </div>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="toggleGrades()">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            Formal Grades
+          </div>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <div class="section-header">Your Feedback</div>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback"
+            placeholder="What do you think of this output? Any issues, suggestions, or things that look great?"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">Previous feedback</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="outputs-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">&#8592; Previous</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()">Submit All Reviews</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <div class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">No benchmark data available. Run a benchmark to see quantitative results here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done overlay -->
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>Review Complete</h2>
+      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <div class="btn-row">
+        <button onclick="closeDoneDialog()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Embedded data (injected by generate_review.py) ----
+    const EMBEDDED_DATA = {"skill_name": "tech-spec-design", "runs": [{"id": "todo-settings-api-with_skill", "prompt": "\u57fa\u4e8e requirement.md \u4e3a todo-settings-api \u4ea7\u51fa\u6280\u672f\u65b9\u6848\uff08\u540e\u7aef API\uff0c\u5c0f\u8303\u56f4\uff09", "eval_id": 0, "outputs": [{"name": "report.txt", "type": "text", "content": "status: DONE\nfiles_produced:\n  - .autopilot/todo-settings-api/tech-spec.md\nnext_stage_suggestion: plan-stories\naffected_modules:\n  - sample-api/alembic/\n  - sample-api/app/db.py\n  - sample-api/app/models/user.py\n  - sample-api/app/schemas/notification_settings.py\n  - sample-api/app/auth/\n  - sample-api/app/routers/notification_settings.py\n  - sample-api/app/main.py\n  - sample-api/tests/\nkey_decisions:\n  - \u6570\u636e\u5e93\u8fc1\u79fb: Alembic \u7248\u672c\u5316\u8fc1\u79fb \u2014 \u7528\u6237 Phase 2 \u660e\u786e\u91c7\u7528 Alembic\uff0c\u4e0d\u7528\u542f\u52a8\u65f6 ALTER TABLE\n  - PUT \u8bed\u4e49: \u5168\u91cf\u4e24\u5b57\u6bb5\u5fc5\u586b\uff0c\u4e0d\u652f\u6301\u90e8\u5206\u66f4\u65b0 \u2014 \u7528\u6237 Phase 2 \u660e\u786e\uff1bPydantic \u65e0\u9ed8\u8ba4\u503c\u5b57\u6bb5 + AC4\n  - \u5b58\u50a8: users \u8868\u4e24\u5217 \u2014 requirement \u5df2\u5b9a\nmigration_required: true\nrollback_plan_summary: \u5e94\u7528\u56de\u6eda\u540e\u6267\u884c alembic downgrade \u5220\u9664 notify_email/notify_push \u5217\uff1b\u504f\u597d\u6570\u636e\u968f\u5217\u5220\u9664\uff0c\u65e0\u4e0b\u6e38\u4f9d\u8d56\nreviewer_triggered: true\nreviewer_rounds: 1\nconcerns:\n  - fixture \u7684 sample-api \u5f53\u524d\u4ec5\u6709 /health \u5360\u4f4d\uff1b\u65b9\u6848\u542b\u6700\u5c0f JWT/users \u9aa8\u67b6\u4ee5\u6ee1\u8db3 requirement \u4e0a\u4e0b\u6587\uff0cdev-execution \u9700\u4e00\u5e76\u843d\u5730\n  - Reviewer \u5728 eval \u5b50 agent \u4f1a\u8bdd\u5185\u4ee5\u5185\u8054 Phase 6 \u81ea\u68c0\u5b8c\u6210\uff08\u6ee1\u8db3\u8fc1\u79fb+\u63a5\u53e3\u5951\u7ea6\u89e6\u53d1\u6761\u4ef6\uff09\uff0cStatus: Approved\n"}, {"name": "tech-spec.md", "type": "text", "content": "# \u6280\u672f\u65b9\u6848 - todo-settings-api\n\n## 1. \u9700\u6c42\u6458\u8981\n\n\u5728 `sample-api/`\uff08FastAPI + SQLite + SQLAlchemy\uff09\u4e2d\u4e3a\u5f53\u524d\u767b\u5f55\u7528\u6237\u63d0\u4f9b\u901a\u77e5\u504f\u597d\u8bfb\u5199\u80fd\u529b\uff1a\u5728 `users` \u8868\u65b0\u589e `notify_email`\u3001`notify_push` \u4e24\u5217\uff0c\u66b4\u9732 `GET` / `PUT /api/v1/me/notification-settings` \u4e24\u4e2a\u9700\u9274\u6743\u63a5\u53e3\uff0c\u5e76\u7528 pytest \u8986\u76d6\u6210\u529f\u8def\u5f84\u4e0e 401\u3001422 \u9519\u8bef\u8def\u5f84\u3002\u4e0d\u5b9e\u73b0\u771f\u5b9e\u90ae\u4ef6/\u63a8\u9001\u53d1\u9001\uff0c\u4e0d\u63d0\u4f9b\u7ba1\u7406\u7aef\u6279\u91cf\u4fee\u6539\u3002\n\n## 2. \u5f71\u54cd\u6a21\u5757\u5217\u8868\n\n| \u6a21\u5757 / \u6587\u4ef6 | \u53d8\u66f4\u7c7b\u578b | \u5173\u8054 AC |\n| ----------- | -------- | ------- |\n| `sample-api/alembic.ini` | \u65b0\u589e | AC2 |\n| `sample-api/alembic/env.py` | \u65b0\u589e | AC2 |\n| `sample-api/alembic/versions/*_add_user_notification_columns.py` | \u65b0\u589e | AC2 |\n| `sample-api/app/db.py` | \u65b0\u589e | AC1, AC2 |\n| `sample-api/app/models/user.py` | \u65b0\u589e | AC1, AC2 |\n| `sample-api/app/schemas/notification_settings.py` | \u65b0\u589e | AC1, AC2, AC4 |\n| `sample-api/app/auth/deps.py` | \u65b0\u589e | AC1, AC2, AC3 |\n| `sample-api/app/auth/jwt.py` | \u65b0\u589e | AC3 |\n| `sample-api/app/routers/notification_settings.py` | \u65b0\u589e | AC1, AC2, AC3, AC4 |\n| `sample-api/app/main.py` | \u4fee\u6539 | AC1, AC2, AC3 |\n| `sample-api/tests/conftest.py` | \u65b0\u589e | AC5 |\n| `sample-api/tests/test_notification_settings.py` | \u65b0\u589e | AC5 |\n| `sample-api/requirements.txt`\uff08\u6216 `pyproject.toml`\uff09 | \u4fee\u6539 | AC5 |\n\n> \u8bf4\u660e\uff1afixture \u5f53\u524d\u4ec5\u542b `/health` \u5360\u4f4d\u5b9e\u73b0\uff1b\u672c\u65b9\u6848\u6309 requirement \u6240\u8ff0\u300c\u5df2\u6709 users \u8868\u4e0e JWT \u9274\u6743\u300d\u8865\u9f50\u6700\u5c0f\u53ef\u8fd0\u884c\u9aa8\u67b6\uff08User \u6a21\u578b\u3001JWT \u4f9d\u8d56\u3001\u8def\u7531\u6302\u8f7d\uff09\uff0c\u4f7f\u901a\u77e5\u504f\u597d\u529f\u80fd\u53ef\u72ec\u7acb\u9a8c\u6536\u3002\n\n## 3. \u6280\u672f\u65b9\u6848\u8be6\u60c5\n\n### 3.1 \u6a21\u5757\u5212\u5206\n\n| \u5c42\u7ea7 | \u804c\u8d23 |\n| ---- | ---- |\n| **\u6570\u636e\u5c42** `app/models/user.py` | `User` ORM\uff1a\u4e3b\u952e `id`\uff0c\u9274\u6743\u5b57\u6bb5\uff08\u5982 `email`\uff09\uff0c`notify_email`\uff08bool\uff0c\u9ed8\u8ba4 `True`\uff09\uff0c`notify_push`\uff08bool\uff0c\u9ed8\u8ba4 `False`\uff09 |\n| **\u6570\u636e\u5e93\u4f1a\u8bdd** `app/db.py` | SQLAlchemy `engine` / `SessionLocal` / `get_db` \u4f9d\u8d56\uff1bSQLite \u6587\u4ef6\u8def\u5f84\u53ef\u914d\u7f6e\uff08\u6d4b\u8bd5\u7528\u5185\u5b58\u5e93\uff09 |\n| **\u9274\u6743** `app/auth/jwt.py` + `app/auth/deps.py` | \u7b7e\u53d1/\u6821\u9a8c JWT\uff1b`get_current_user` \u4ece `Authorization: Bearer <token>` \u89e3\u6790 `sub` \u5e76\u52a0\u8f7d\u5f53\u524d\u7528\u6237\uff0c\u5931\u8d25\u629b 401 |\n| **\u5951\u7ea6** `app/schemas/notification_settings.py` | `NotificationSettingsOut`\uff08\u54cd\u5e94\uff09\u3001`NotificationSettingsUpdate`\uff08PUT \u8bf7\u6c42\u4f53\uff0c\u4e24\u5b57\u6bb5\u5747\u5fc5\u586b bool\uff09 |\n| **\u8def\u7531** `app/routers/notification_settings.py` | `GET` \u8bfb\u5f53\u524d\u7528\u6237\u504f\u597d\uff1b`PUT` \u5168\u91cf\u5199\u5165\u4e24\u5b57\u6bb5\u540e\u63d0\u4ea4\u4e8b\u52a1 |\n| **\u5165\u53e3** `app/main.py` | \u6ce8\u518c `APIRouter(prefix=\"/api/v1\")`\uff0c\u6302\u8f7d notification-settings \u8def\u7531\uff1b\u4fdd\u7559 `/health` |\n| **\u8fc1\u79fb** `alembic/` | \u7248\u672c\u5316 DDL\uff1a\u4e3a `users` \u8868\u6dfb\u52a0\u4e24\u5217\u53ca server default |\n| **\u6d4b\u8bd5** `tests/` | `TestClient` + \u6d4b\u8bd5\u5e93\uff1a\u8986\u76d6 GET/PUT \u6210\u529f\u3001401\u3001422 |\n\n### 3.2 \u6570\u636e\u6d41\n\n```\n\u5ba2\u6237\u7aef\n  \u2192 Authorization: Bearer <JWT>\n  \u2192 FastAPI \u8def\u7531 /api/v1/me/notification-settings\n\nGET:\n  get_current_user \u2192 \u4ece DB \u52a0\u8f7d User\n  \u2192 \u8bfb\u53d6 user.notify_email, user.notify_push\n  \u2192 200 NotificationSettingsOut\n\nPUT:\n  get_current_user\n  \u2192 \u89e3\u6790 body\uff08Pydantic\uff1a\u4e24\u5b57\u6bb5\u7f3a\u5931 \u2192 422\uff09\n  \u2192 user.notify_email = body.notify_email\n  \u2192 user.notify_push = body.notify_push\n  \u2192 db.commit()\n  \u2192 200 NotificationSettingsOut\uff08\u4e0e GET \u540c\u7ed3\u6784\uff09\n\n\u672a\u5e26/\u65e0\u6548 token:\n  \u2192 401 {\"detail\": \"Not authenticated\"}\uff08\u6216\u7b49\u4ef7\u7edf\u4e00\u6587\u6848\uff09\n```\n\n### 3.3 \u5173\u952e\u5b9e\u73b0\u8def\u5f84\uff08\u4f2a\u4ee3\u7801\uff09\n\n```python\n# schemas/notification_settings.py\nclass NotificationSettingsOut(BaseModel):\n    notify_email: bool\n    notify_push: bool\n\nclass NotificationSettingsUpdate(BaseModel):\n    notify_email: bool  # \u5fc5\u586b\uff0c\u65e0\u9ed8\u8ba4\u503c\n    notify_push: bool\n\n# routers/notification_settings.py\nrouter = APIRouter(prefix=\"/me\", tags=[\"me\"])\n\n@router.get(\"/notification-settings\", response_model=NotificationSettingsOut)\ndef get_notification_settings(\n    current_user: User = Depends(get_current_user),\n):\n    return NotificationSettingsOut(\n        notify_email=current_user.notify_email,\n        notify_push=current_user.notify_push,\n    )\n\n@router.put(\"/notification-settings\", response_model=NotificationSettingsOut)\ndef put_notification_settings(\n    body: NotificationSettingsUpdate,\n    current_user: User = Depends(get_current_user),\n    db: Session = Depends(get_db),\n):\n    current_user.notify_email = body.notify_email\n    current_user.notify_push = body.notify_push\n    db.add(current_user)\n    db.commit()\n    db.refresh(current_user)\n    return NotificationSettingsOut(\n        notify_email=current_user.notify_email,\n        notify_push=current_user.notify_push,\n    )\n\n# auth/deps.py \u2014 \u65e0 token \u6216\u65e0\u6548 \u2192 HTTPException(401)\ndef get_current_user(\n    credentials: HTTPAuthorizationCredentials | None = Depends(security),\n    db: Session = Depends(get_db),\n) -> User:\n    if credentials is None:\n        raise HTTPException(status_code=401, detail=\"Not authenticated\")\n    user_id = decode_access_token(credentials.credentials)\n    user = db.get(User, user_id)\n    if user is None:\n        raise HTTPException(status_code=401, detail=\"Not authenticated\")\n    return user\n```\n\n### 3.4 \u5173\u952e\u51b3\u7b56\n\n| \u51b3\u7b56\u70b9 | \u9009\u5b9a\u65b9\u6848 | \u7406\u7531\uff08\u57fa\u4e8e\u9879\u76ee\u7ea6\u675f / \u73b0\u6709\u67b6\u6784 / \u7528\u6237\u5bf9\u9f50\u7b54\u590d\uff09 |\n| ------ | -------- | ------------------------------------------------ |\n| \u6570\u636e\u5e93 schema \u53d8\u66f4\u65b9\u5f0f | **Alembic \u8fc1\u79fb** | \u7528\u6237\u660e\u786e\uff1a\u7528 Alembic \u8fc1\u79fb\uff0c\u4e0d\u7528\u542f\u52a8\u65f6 `ALTER TABLE`\uff1b\u53ef\u7248\u672c\u5316\u3001\u53ef\u56de\u6eda\u3001\u4e0e CI/\u591a\u73af\u5883\u4e00\u81f4 |\n| PUT \u66f4\u65b0\u8bed\u4e49 | **\u5168\u91cf\u66ff\u6362\uff0c\u4e24\u5b57\u6bb5\u5747\u5fc5\u586b** | \u7528\u6237\u660e\u786e\uff1aPUT \u5fc5\u987b\u5e26\u9f50 `notify_email`\u3001`notify_push`\uff0c\u4e0d\u652f\u6301\u90e8\u5206\u66f4\u65b0\uff1b\u4e0e requirement AC4\uff08\u7f3a\u5b57\u6bb5 422\uff09\u4e00\u81f4\uff0c\u7528 Pydantic \u6a21\u578b\u4e24\u5b57\u6bb5\u65e0\u9ed8\u8ba4\u503c\u5373\u53ef |\n| \u504f\u597d\u5b58\u50a8\u4f4d\u7f6e | **users \u8868\u4e24\u5217** | requirement \u5df2\u5b9a\uff1a\u4e0d\u5efa\u72ec\u7acb preferences \u8868 |\n| \u9274\u6743\u8303\u56f4 | **\u4ec5\u5f53\u524d JWT \u5bf9\u5e94\u7528\u6237** | requirement\uff1a\u53ea\u80fd\u8bfb\u5199\u81ea\u5df1\u7684\u504f\u597d\uff1b\u8def\u7531\u6302\u5728 `/me` \u4e0b\uff0c\u5199\u5e93\u5bf9\u8c61\u59cb\u7ec8\u4e3a `get_current_user` \u8fd4\u56de\u503c |\n| \u9ed8\u8ba4\u503c | **notify_email=true, notify_push=false** | requirement \u6f84\u6e05\u51b3\u7b56\uff1b\u8fc1\u79fb\u811a\u672c column `server_default` \u4e0e ORM `default` \u4fdd\u6301\u4e00\u81f4 |\n| API \u7248\u672c\u524d\u7f00 | **`/api/v1`** | requirement \u63a5\u53e3\u8def\u5f84\u5df2\u5b9a |\n\n## 4. \u63a5\u53e3\u5951\u7ea6\n\n| \u65b9\u6cd5 | \u8def\u5f84 | \u8bf7\u6c42 | \u54cd\u5e94 | \u9519\u8bef\u7801 |\n| ---- | ---- | ---- | ---- | ------ |\n| GET | `/api/v1/me/notification-settings` | \u65e0 body\uff1bHeader: `Authorization: Bearer <token>` | `200` `{ \"notify_email\": bool, \"notify_push\": bool }` | `401` \u672a\u767b\u5f55\u6216 token \u65e0\u6548 |\n| PUT | `/api/v1/me/notification-settings` | `200` \u540c GET \u7ed3\u6784\uff1bBody JSON **\u5fc5\u987b**\u542b\uff1a`notify_email` (bool)\u3001`notify_push` (bool) | `200` `{ \"notify_email\": bool, \"notify_push\": bool }` | `401` \u672a\u767b\u5f55\uff1b`422` body \u7f3a\u5b57\u6bb5\u6216\u7c7b\u578b\u975e bool |\n\n**422 \u793a\u4f8b**\uff08\u4ec5\u4f20\u4e00\u4e2a\u5b57\u6bb5\uff09\uff1a\n\n```json\n{\n  \"detail\": [\n    {\n      \"type\": \"missing\",\n      \"loc\": [\"body\", \"notify_push\"],\n      \"msg\": \"Field required\"\n    }\n  ]\n}\n```\n\n**401 \u793a\u4f8b**\uff1a\n\n```json\n{ \"detail\": \"Not authenticated\" }\n```\n\n## 6. \u6d4b\u8bd5\u7b56\u7565\n\n| \u6d4b\u8bd5\u7c7b\u578b | \u8986\u76d6\u76ee\u6807 | \u5173\u8054 AC |\n| -------- | -------- | ------- |\n| API \u5355\u5143/\u96c6\u6210\u6d4b\u8bd5\uff08pytest + `httpx.TestClient`\uff09 | GET \u6210\u529f\u8fd4\u56de\u5f53\u524d\u7528\u6237\u4e24\u5b57\u6bb5 | AC1 |\n| \u540c\u4e0a | PUT \u66f4\u65b0\u540e GET/PUT \u54cd\u5e94\u4e00\u81f4\u4e14\u6301\u4e45\u5316\uff08\u540c session \u6216\u65b0\u8bf7\u6c42\u67e5\u5e93\uff09 | AC2 |\n| \u540c\u4e0a | \u65e0 `Authorization` \u6216\u975e\u6cd5 token \u2192 401 | AC3 |\n| \u540c\u4e0a | PUT `{}` \u6216\u53ea\u542b\u5355\u5b57\u6bb5 \u2192 422 | AC4 |\n| \u540c\u4e0a | \u4e0a\u8ff0\u7528\u4f8b\u96c6\u4e2d\u4e8e `test_notification_settings.py` | AC5 |\n\n**\u6d4b\u8bd5\u5939\u5177\u5efa\u8bae**\uff08`tests/conftest.py`\uff09\uff1a\n\n- \u4f7f\u7528\u5185\u5b58 SQLite \u6216\u4e34\u65f6\u6587\u4ef6\u5e93\uff1b`dependency_overrides` \u6ce8\u5165 `get_db`\n- `create_user` + `issue_token(user_id)` \u5de5\u5382\u65b9\u6cd5\uff0c\u907f\u514d\u91cd\u590d\u6837\u677f\n- \u6bcf\u4e2a\u6d4b\u8bd5\u524d `Base.metadata.create_all` \u6216\u8dd1 Alembic upgrade\uff08\u4e8c\u9009\u4e00\uff0c\u56e2\u961f\u5185\u7edf\u4e00\uff1b\u63a8\u8350\u6d4b\u8bd5\u5e93 `create_all` \u52a0\u901f\uff0c\u8fc1\u79fb\u811a\u672c\u5355\u72ec\u7528\u6d4b\u8bd5\u9a8c\u8bc1\uff09\n\n| \u7528\u4f8b ID | \u573a\u666f | \u671f\u671b |\n| ------- | ---- | ---- |\n| T1 | \u6709\u6548 token GET | 200\uff0c\u5b57\u6bb5\u4e0e DB \u4e00\u81f4 |\n| T2 | \u6709\u6548 token PUT \u4e24\u5b57\u6bb5 | 200\uff0c\u518d\u6b21 GET \u503c\u5df2\u66f4\u65b0 |\n| T3 | \u65e0 header GET/PUT | 401 |\n| T4 | PUT \u7f3a\u5c11 `notify_push` | 422 |\n| T5 | PUT \u7f3a\u5c11 `notify_email` | 422 |\n\n## 7. \u8fc1\u79fb\n\n**\u5de5\u5177**\uff1aAlembic\uff08`alembic revision --autogenerate` \u6216\u624b\u5199 revision\uff09\u3002\n\n**\u5347\u7ea7\u811a\u672c**\uff08`alembic/versions/xxxx_add_user_notification_columns.py`\uff09\uff1a\n\n```python\ndef upgrade():\n    op.add_column(\n        \"users\",\n        sa.Column(\"notify_email\", sa.Boolean(), nullable=False, server_default=sa.true()),\n    )\n    op.add_column(\n        \"users\",\n        sa.Column(\"notify_push\", sa.Boolean(), nullable=False, server_default=sa.false()),\n    )\n    # SQLite: \u82e5 server_default \u884c\u4e3a\u53d7\u9650\uff0cupgrade \u540e\u53ef\u9009 op.alter_column \u53bb\u6389 server_default\uff0c\u4ec5\u4fdd\u7559 ORM default\n\ndef downgrade():\n    op.drop_column(\"users\", \"notify_push\")\n    op.drop_column(\"users\", \"notify_email\")\n```\n\n**\u6267\u884c**\uff1a\u90e8\u7f72\u524d `alembic upgrade head`\uff1b\u672c\u5730/CI \u6587\u6863\u6ce8\u660e\u4f9d\u8d56\u987a\u5e8f\uff08\u5148 users \u8868\u5b58\u5728\uff0c\u518d\u672c revision\uff09\u3002\n\n**\u6821\u9a8c**\uff1a\u5347\u7ea7\u540e\u5bf9\u5df2\u6709\u884c\u62bd\u6837 `SELECT notify_email, notify_push`\uff0c\u786e\u8ba4\u5206\u522b\u4e3a `1/0`\uff08\u6216 true/false\uff09\uff1b\u65b0\u6ce8\u518c\u7528\u6237\u7531 ORM \u9ed8\u8ba4\u586b\u5145\u3002\n\n## 8. \u56de\u6eda\u65b9\u6848\n\n| \u6b65\u9aa4 | \u52a8\u4f5c |\n| ---- | ---- |\n| 1 | \u90e8\u7f72\u56de\u6eda\u5230\u4e0d\u542b\u672c\u529f\u80fd\u7684\u5e94\u7528\u7248\u672c\uff08\u8def\u7531\u4e0d\u5b58\u5728\uff0c\u65e7\u5ba2\u6237\u7aef\u82e5\u8c03\u7528\u5c06 404\uff09 |\n| 2 | \u6570\u636e\u5e93\u6267\u884c `alembic downgrade -1`\uff08\u6216\u6307\u5b9a revision\uff09\uff0c\u5220\u9664 `notify_email`\u3001`notify_push` \u5217 |\n| 3 | \u6570\u636e\u4e00\u81f4\u6027 | \u56de\u6eda\u540e\u5217\u5185\u504f\u597d\u6570\u636e\u4e22\u5931\uff1brequirement \u8303\u56f4\u5916\u65e0\u4e0b\u6e38\u6d88\u8d39\uff0c\u53ef\u63a5\u53d7\u3002\u82e5\u672a\u6765\u6709\u63a8\u9001\u670d\u52a1\u8bfb\u5217\uff0c\u987b\u5148\u505c\u5199\u518d\u964d\u7ea7 |\n\n**\u6ce8\u610f**\uff1a downgrade \u524d\u786e\u8ba4\u65e0\u5176\u4ed6 migration \u4f9d\u8d56\u672c revision \u7684 head\uff1b\u751f\u4ea7\u5efa\u8bae\u5907\u4efd SQLite \u6587\u4ef6\u6216\u5feb\u7167\u3002\n\n## 9. \u751f\u6001\u5f71\u54cd\u5206\u6790\n\n| \u7ef4\u5ea6 | \u5f71\u54cd\u5185\u5bb9 | \u9700\u8981\u540c\u6b65\u66f4\u65b0\u7684\u6587\u4ef6 |\n| ---- | -------- | ------------------ |\n| \u6d4b\u8bd5\u4f53\u7cfb | \u65b0\u589e pytest \u7528\u4f8b\u4e0e conftest | `tests/test_notification_settings.py`, `tests/conftest.py` |\n| \u4f9d\u8d56 | \u589e\u52a0 `alembic`, `python-jose`\uff08\u6216 `pyjwt`\uff09, `passlib` \u7b49\uff08\u82e5\u5c1a\u672a\u5b58\u5728\uff09 | `requirements.txt` / `pyproject.toml` |\n| \u914d\u7f6e | `DATABASE_URL`\u3001JWT `SECRET_KEY` \u73af\u5883\u53d8\u91cf\uff08\u6d4b\u8bd5\u7528\u56fa\u5b9a\u503c\uff09 | `.env.example`\uff08\u82e5\u9879\u76ee\u6709\uff09 |\n| CI | pipeline \u589e\u52a0 `alembic upgrade head` + `pytest` | CI \u914d\u7f6e\u6587\u4ef6\uff08\u82e5\u5b58\u5728\uff09 |\n"}], "grading": {"expectations": [{"text": "outputs \u76ee\u5f55\u5b58\u5728 tech-spec.md", "passed": true, "evidence": "/Users/linxiaopo/Desktop/Autopolit-AI-Coding/skills/tech-spec-design-workspace/iteration-1/todo-settings-api/with_skill/outputs/tech-spec.md"}, {"text": "tech-spec.md \u5305\u542b\u5f71\u54cd\u6a21\u5757\u5217\u8868", "passed": true, "evidence": "found"}, {"text": "tech-spec.md \u5305\u542b /api/v1/me/notification-settings", "passed": true, "evidence": "found"}, {"text": "\u65e0 TBD/TODO \u5360\u4f4d\u7b26", "passed": true, "evidence": "clean"}, {"text": "\u5173\u952e\u51b3\u7b56\u8868\u65e0 A/B/C \u5bf9\u6bd4\u8fc7\u7a0b", "passed": true, "evidence": "no comparison prose"}, {"text": "Report status \u4e3a DONE", "passed": true, "evidence": "status: DONE\nfiles_produced:\n  - .autopilot/todo-settings-api/tech-spec.md\nnext_stage_suggestion: plan-stories\naffected_modules:\n  - sample-api/alembic/\n  - sample-api/app/db.py\n  - sample-api/app/mod"}], "pass_rate": 1.0, "passed": 6, "total": 6}}, {"id": "todo-settings-api-without_skill", "prompt": "\u57fa\u4e8e requirement.md \u4e3a todo-settings-api \u4ea7\u51fa\u6280\u672f\u65b9\u6848\uff08\u540e\u7aef API\uff0c\u5c0f\u8303\u56f4\uff09", "eval_id": 0, "outputs": [{"name": "report.txt", "type": "text", "content": "Status: DONE\n\nSummary:\n\u57fa\u4e8e requirement.md \u4ea7\u51fa todo-settings-api \u6280\u672f\u65b9\u6848\u3002\u5728 users \u8868\u6269\u5c55 notify_email/notify_push\uff08Alembic \u8fc1\u79fb\uff09\uff1b\u65b0\u589e GET/PUT /api/v1/me/notification-settings\uff0cJWT \u9274\u6743\u4ec5\u64cd\u4f5c\u5f53\u524d\u7528\u6237\uff1bPUT \u8981\u6c42\u8bf7\u6c42\u4f53\u540c\u65f6\u5305\u542b\u4e24\u4e2a\u5e03\u5c14\u5b57\u6bb5\uff08\u5168\u91cf\u66f4\u65b0\uff0c\u7f3a\u5b57\u6bb5 422\uff09\u3002\u8986\u76d6\u6a21\u5757\u5212\u5206\u3001\u63a5\u53e3\u5951\u7ea6\u3001pytest \u7528\u4f8b\uff08\u6210\u529f/401/422\uff09\u53ca\u56de\u6eda\u8bf4\u660e\u3002\n\nKey decisions (user-aligned):\n- Migration: Alembic\n- PUT: both notify_email and notify_push required (no partial update)\n"}, {"name": "tech-spec.md", "type": "text", "content": "# \u6280\u672f\u65b9\u6848 - todo-settings-api\n\n## 1. \u9700\u6c42\u6458\u8981\n\n\u5728 `sample-api/` \u4e2d\u4e3a\u5df2\u767b\u5f55\u7528\u6237\u63d0\u4f9b\u901a\u77e5\u504f\u597d\uff08\u90ae\u4ef6\u3001\u63a8\u9001\uff09\u7684\u8bfb\u5199\u80fd\u529b\uff1a\u5728\u73b0\u6709 `users` \u8868\u4e0a\u6269\u5c55\u4e24\u5217\u5e03\u5c14\u5b57\u6bb5\uff0c\u66b4\u9732 `GET`/`PUT /api/v1/me/notification-settings`\uff0c\u7ecf JWT \u9274\u6743\u4ec5\u64cd\u4f5c\u5f53\u524d\u7528\u6237\uff1b\u914d\u5957 Alembic \u8fc1\u79fb\u4e0e pytest \u8986\u76d6\u6210\u529f\u8def\u5f84\u53ca 401/422\u3002\n\n## 2. \u5f71\u54cd\u6a21\u5757\u5217\u8868\n\n| \u6a21\u5757 / \u6587\u4ef6 | \u53d8\u66f4\u7c7b\u578b | \u5173\u8054 AC |\n|-------------|----------|---------|\n| `sample-api/alembic/versions/<rev>_add_user_notify_columns.py` | \u65b0\u589e | AC2 |\n| `sample-api/app/models/user.py` | \u4fee\u6539 | AC1, AC2 |\n| `sample-api/app/schemas/notification_settings.py` | \u65b0\u589e | AC1, AC2, AC4 |\n| `sample-api/app/api/v1/me/notification_settings.py` | \u65b0\u589e | AC1, AC2, AC3, AC4 |\n| `sample-api/app/api/v1/router.py` | \u4fee\u6539 | AC1, AC2 |\n| `sample-api/app/services/notification_settings.py` | \u65b0\u589e | AC1, AC2 |\n| `sample-api/app/deps/auth.py` | \u590d\u7528/\u8865\u9f50 | AC3 |\n| `sample-api/tests/test_notification_settings.py` | \u65b0\u589e | AC5 |\n\n## 3. \u6280\u672f\u65b9\u6848\u8be6\u60c5\n\n### 3.1 \u6a21\u5757\u5212\u5206\n\n| \u5c42\u7ea7 | \u804c\u8d23 |\n|------|------|\n| **Router** (`api/v1/me/notification_settings.py`) | \u5b9a\u4e49\u8def\u7531\u3001\u4f9d\u8d56\u6ce8\u5165\u5f53\u524d\u7528\u6237\u3001\u8c03\u7528 service\u3001\u6620\u5c04 HTTP \u72b6\u6001\u7801 |\n| **Schema** (`schemas/notification_settings.py`) | Pydantic \u8bf7\u6c42/\u54cd\u5e94\u6a21\u578b\uff1bPUT body \u4e24\u5b57\u6bb5\u5747\u4e3a\u5fc5\u586b `bool` |\n| **Service** (`services/notification_settings.py`) | \u4ece DB \u8bfb\u53d6/\u66f4\u65b0\u5f53\u524d\u7528\u6237\u7684 `notify_email`\u3001`notify_push` |\n| **Model** (`models/user.py`) | SQLAlchemy `User` \u5b9e\u4f53\u589e\u52a0\u4e24\u5217\u53ca\u9ed8\u8ba4\u503c |\n| **Auth deps** (`deps/auth.py`) | `get_current_user`\uff1a\u6821\u9a8c Bearer JWT\uff0c\u672a\u767b\u5f55\u629b 401 |\n| **Migration** (Alembic) | \u5bf9 `users` \u8868 `ADD COLUMN`\uff0c\u5e26 server default |\n\n\u73b0\u6709 `sample-api` \u4ec5\u542b health \u7aef\u70b9\uff1b\u5b9e\u73b0\u672c\u9700\u6c42\u65f6\u9700\u6309\u4e0a\u8868\u8865\u9f50 FastAPI \u5e94\u7528\u9aa8\u67b6\uff08`main.py` \u6302\u8f7d v1 \u8def\u7531\u3001DB session\u3001JWT \u4e2d\u95f4\u4ef6/\u4f9d\u8d56\uff09\uff0c\u4e0e requirement \u4e2d\u300c\u5df2\u6709 users \u8868\u4e0e JWT \u9274\u6743\u300d\u7684\u7ea6\u5b9a\u5bf9\u9f50\u3002\n\n### 3.2 \u6570\u636e\u6d41\n\n```\nClient (Authorization: Bearer <jwt>)\n  \u2192 deps.get_current_user \u2192 User \u5b9e\u4f53\uff08\u542b notify_*\uff09\n  \u2192 GET: service.get_settings(user) \u2192 NotificationSettingsResponse\n  \u2192 PUT: body \u6821\u9a8c\uff08\u7f3a\u5b57\u6bb5 \u2192 422\uff09\u2192 service.update_settings(user, body) \u2192 commit \u2192 Response\n\nDB: users.notify_email (BOOLEAN, default true)\n    users.notify_push  (BOOLEAN, default false)\n```\n\n### 3.3 \u5173\u952e\u5b9e\u73b0\u8def\u5f84\uff08\u4f2a\u4ee3\u7801\uff09\n\n```python\n# schemas/notification_settings.py\nclass NotificationSettingsResponse(BaseModel):\n    notify_email: bool\n    notify_push: bool\n\nclass NotificationSettingsUpdate(BaseModel):\n    notify_email: bool  # \u5fc5\u586b\uff0c\u65e0 Optional\n    notify_push: bool\n\n# services/notification_settings.py\ndef get_settings(user: User) -> NotificationSettingsResponse:\n    return NotificationSettingsResponse(\n        notify_email=user.notify_email,\n        notify_push=user.notify_push,\n    )\n\ndef update_settings(user: User, body: NotificationSettingsUpdate, db: Session):\n    user.notify_email = body.notify_email\n    user.notify_push = body.notify_push\n    db.commit()\n    db.refresh(user)\n    return get_settings(user)\n\n# router\n@router.get(\"/me/notification-settings\", response_model=NotificationSettingsResponse)\ndef get_notification_settings(current_user: User = Depends(get_current_user)):\n    return get_settings(current_user)\n\n@router.put(\"/me/notification-settings\", response_model=NotificationSettingsResponse)\ndef put_notification_settings(\n    body: NotificationSettingsUpdate,\n    current_user: User = Depends(get_current_user),\n    db: Session = Depends(get_db),\n):\n    return update_settings(current_user, body, db)\n```\n\n### 3.4 \u5173\u952e\u51b3\u7b56\n\n| \u51b3\u7b56\u70b9 | \u9009\u5b9a\u65b9\u6848 | \u7406\u7531 |\n|--------|----------|------|\n| \u6570\u636e\u5b58\u50a8 | `users` \u8868\u4e24\u5217\uff0c\u65e0\u72ec\u7acb preferences \u8868 | \u4e0e requirement \u6f84\u6e05\u4e00\u81f4\uff1b\u5355\u7528\u6237\u5355\u884c\uff0c\u8bfb\u5199\u7b80\u5355 |\n| \u6570\u636e\u5e93\u8fc1\u79fb | Alembic revision | \u7528\u6237\u786e\u8ba4\uff1b\u53ef\u7248\u672c\u5316\u3001\u53ef\u56de\u6eda\uff0c\u4f18\u4e8e\u542f\u52a8\u65f6 `ALTER TABLE` |\n| PUT \u8bed\u4e49 | \u5168\u91cf\u66ff\u6362\uff0c\u8bf7\u6c42\u4f53\u5fc5\u987b\u542b\u4e24\u4e2a\u5e03\u5c14\u5b57\u6bb5 | \u7528\u6237\u786e\u8ba4\uff1bPydantic \u5fc5\u586b\u5b57\u6bb5\u5929\u7136 422\uff1b\u4e0d\u652f\u6301 PATCH/\u90e8\u5206\u66f4\u65b0 |\n| \u6743\u9650 | JWT `sub` \u5bf9\u5e94\u7528\u6237\uff0c\u4ec5\u8bfb\u5199 `current_user` | \u6ee1\u8db3 AC3\uff1b\u65e0 user_id \u8def\u5f84\u53c2\u6570\uff0c\u907f\u514d\u8d8a\u6743 |\n| \u9ed8\u8ba4\u503c | `notify_email=true`, `notify_push=false` | requirement \u7ea6\u5b9a\uff1b\u8fc1\u79fb\u5c42 `server_default` + ORM `default` \u53cc\u4fdd\u9669 |\n\n## 4. \u63a5\u53e3\u5951\u7ea6\n\n| \u65b9\u6cd5 | \u8def\u5f84 | \u8bf7\u6c42 | \u6210\u529f\u54cd\u5e94 (200) | \u9519\u8bef\u7801 |\n|------|------|------|----------------|--------|\n| GET | `/api/v1/me/notification-settings` | \u65e0 body\uff1bHeader: `Authorization: Bearer <token>` | `{\"notify_email\": true, \"notify_push\": false}` | 401 \u672a\u767b\u5f55 |\n| PUT | `/api/v1/me/notification-settings` | `{\"notify_email\": bool, \"notify_push\": bool}`\uff08\u4e24\u5b57\u6bb5\u5747\u5fc5\u586b\uff09 | \u540c\u4e0a\uff0c\u8fd4\u56de\u66f4\u65b0\u540e\u503c | 401\uff1b422 \u7f3a\u5b57\u6bb5\u6216\u7c7b\u578b\u975e bool |\n\n**422 \u793a\u4f8b**\uff08\u7f3a `notify_push`\uff09\uff1a\n\n```json\n{\n  \"detail\": [\n    {\n      \"type\": \"missing\",\n      \"loc\": [\"body\", \"notify_push\"],\n      \"msg\": \"Field required\"\n    }\n  ]\n}\n```\n\n**401**\uff1a\u65e0 Header\u3001token \u65e0\u6548\u6216\u8fc7\u671f\u65f6\uff0c\u4e0e\u73b0\u6709\u9274\u6743\u4e2d\u95f4\u4ef6\u884c\u4e3a\u4e00\u81f4\u3002\n\n## 5. \u6d4b\u8bd5\u7b56\u7565\n\n| \u6d4b\u8bd5\u7c7b\u578b | \u8986\u76d6\u76ee\u6807 | \u5173\u8054 AC |\n|----------|----------|---------|\n| API \u5355\u5143/\u96c6\u6210\u6d4b\u8bd5 (`tests/test_notification_settings.py`) | GET \u6210\u529f\u8fd4\u56de\u5f53\u524d\u7528\u6237\u504f\u597d | AC1 |\n| \u540c\u4e0a | PUT \u66f4\u65b0\u540e GET \u4e00\u81f4\u3001DB \u6301\u4e45\u5316 | AC2 |\n| \u540c\u4e0a | \u65e0 token / \u65e0\u6548 token \u2192 401 | AC3 |\n| \u540c\u4e0a | PUT `{}` \u6216\u4ec5\u4e00\u4e2a\u5b57\u6bb5 \u2192 422 | AC4 |\n| \u540c\u4e0a | \u4e0a\u8ff0\u7528\u4f8b\u96c6\u4e2d\u5728\u4e00\u4e2a test \u6a21\u5757\uff0cpytest + TestClient | AC5 |\n\n**\u5efa\u8bae\u7528\u4f8b\u6e05\u5355**\uff1a\n\n| \u7528\u4f8b | \u6b65\u9aa4 | \u65ad\u8a00 |\n|------|------|------|\n| `test_get_settings_ok` | fixture \u521b\u5efa\u7528\u6237\u5e76\u767b\u5f55 \u2192 GET | 200\uff1bbody \u542b\u4e24 bool\uff1b\u4e0e DB \u9ed8\u8ba4\u4e00\u81f4 |\n| `test_put_settings_ok` | PUT `notify_email=false, notify_push=true` \u2192 GET | 200\uff1b\u4e24\u5b57\u6bb5\u5df2\u66f4\u65b0 |\n| `test_unauthorized` | \u65e0 Authorization \u2192 GET/PUT | 401 |\n| `test_put_missing_field` | PUT \u4ec5 `notify_email` | 422 |\n\n\u6d4b\u8bd5 DB\uff1a\u4f7f\u7528\u5185\u5b58 SQLite \u6216 pytest fixture \u4e8b\u52a1\u56de\u6eda\uff1b\u8fc1\u79fb\u5728 fixture \u4e2d `alembic upgrade head` \u6216\u7b49\u6548 `Base.metadata.create_all`\uff08\u4e0e\u9879\u76ee\u73b0\u6709\u6d4b\u8bd5\u7ea6\u5b9a\u4e00\u81f4\uff09\u3002\n\n## 6. \u8fc1\u79fb\n\n**\u5de5\u5177**\uff1aAlembic\uff08`sample-api/alembic/`\uff09\u3002\n\n**revision \u5185\u5bb9\uff08upgrade\uff09**\uff1a\n\n```python\ndef upgrade():\n    op.add_column(\"users\", sa.Column(\"notify_email\", sa.Boolean(), nullable=False, server_default=sa.true()))\n    op.add_column(\"users\", sa.Column(\"notify_push\", sa.Boolean(), nullable=False, server_default=sa.false()))\n    # \u53ef\u9009\uff1aupgrade \u540e op.alter_column \u53bb\u6389 server_default\uff0c\u4ec5\u4fdd\u7559 ORM default\n```\n\n**downgrade**\uff1a`DROP COLUMN notify_push`, `DROP COLUMN notify_email`\u3002\n\n**\u90e8\u7f72\u987a\u5e8f**\uff1a\u5148\u6267\u884c `alembic upgrade head`\uff0c\u518d\u53d1\u5e03\u542b\u65b0\u8def\u7531\u7684\u5e94\u7528\u7248\u672c\u3002\n\n## 7. \u56de\u6eda\u65b9\u6848\n\n1. \u56de\u6eda\u5e94\u7528\u81f3\u65e7\u7248\u672c\uff08\u65b0\u8def\u7531\u4e0d\u53ef\u7528\uff0c\u65e7\u5ba2\u6237\u7aef\u4e0d\u53d7\u5f71\u54cd\uff09\u3002\n2. \u82e5\u9700\u64a4\u9500 schema\uff1a`alembic downgrade -1` \u5220\u9664\u4e24\u5217\uff1b\u6ce8\u610f\u5df2\u5199\u5165\u7684\u504f\u597d\u6570\u636e\u4f1a\u4e22\u5931\uff08\u672c\u9700\u6c42\u53ef\u63a5\u53d7\uff09\u3002\n3. \u56de\u6eda\u671f\u95f4\uff1a\u65e7\u7248\u672c\u4e0d\u8bfb\u65b0\u5217\uff1b\u82e5\u672a downgrade DB\uff0c\u591a\u5217\u5bf9\u65e7\u4ee3\u7801\u901a\u5e38\u65e0\u5bb3\uff08\u65e7 ORM \u5ffd\u7565\u672a\u77e5\u5217\u65f6\u9700\u786e\u8ba4 SQLAlchemy \u6620\u5c04\u8303\u56f4\uff09\u3002\n\n## 8. \u751f\u6001\u5f71\u54cd\u5206\u6790\n\n| \u7ef4\u5ea6 | \u5f71\u54cd\u5185\u5bb9 | \u9700\u8981\u540c\u6b65\u66f4\u65b0\u7684\u6587\u4ef6 |\n|------|----------|-------------------|\n| \u6d4b\u8bd5\u4f53\u7cfb | \u65b0\u589e notification settings \u6d4b\u8bd5\u6a21\u5757 | `tests/test_notification_settings.py` |\n| \u6784\u5efa\u4e0e CI | \u65e0\u53d8\u66f4\uff08\u6cbf\u7528 pytest\uff09 | \u2014 |\n| \u6587\u6863 | \u53ef\u5728 README \u8865\u5145\u4e24\u4e2a\u7aef\u70b9\u793a\u4f8b | `sample-api/README.md`\uff08\u53ef\u9009\uff09 |\n| \u914d\u7f6e | \u65e0\u65b0\u73af\u5883\u53d8\u91cf | \u2014 |\n"}], "grading": {"expectations": [{"text": "outputs \u76ee\u5f55\u5b58\u5728 tech-spec.md", "passed": true, "evidence": "/Users/linxiaopo/Desktop/Autopolit-AI-Coding/skills/tech-spec-design-workspace/iteration-1/todo-settings-api/without_skill/outputs/tech-spec.md"}, {"text": "tech-spec.md \u5305\u542b\u5f71\u54cd\u6a21\u5757\u5217\u8868", "passed": true, "evidence": "found"}, {"text": "tech-spec.md \u5305\u542b /api/v1/me/notification-settings", "passed": true, "evidence": "found"}, {"text": "\u65e0 TBD/TODO \u5360\u4f4d\u7b26", "passed": true, "evidence": "clean"}, {"text": "\u5173\u952e\u51b3\u7b56\u8868\u65e0 A/B/C \u5bf9\u6bd4\u8fc7\u7a0b", "passed": true, "evidence": "no comparison prose"}, {"text": "Report status \u4e3a DONE", "passed": false, "evidence": "Status: DONE\n\nSummary:\n\u57fa\u4e8e requirement.md \u4ea7\u51fa todo-settings-api \u6280\u672f\u65b9\u6848\u3002\u5728 users \u8868\u6269\u5c55 notify_email/notify_push\uff08Alembic \u8fc1\u79fb\uff09\uff1b\u65b0\u589e GET/PUT /api/v1/me/notification-settings\uff0cJWT \u9274\u6743\u4ec5\u64cd\u4f5c\u5f53\u524d\u7528\u6237\uff1bPUT \u8981\u6c42\u8bf7\u6c42\u4f53\u540c\u65f6\u5305\u542b\u4e24\u4e2a\u5e03\u5c14\u5b57\u6bb5\uff08\u5168\u91cf\u66f4\u65b0\uff0c\u7f3a"}], "pass_rate": 0.8333333333333334, "passed": 5, "total": 6}}, {"id": "login-page-ui-with_skill", "prompt": "\u57fa\u4e8e requirement.md \u4e3a login-page \u4ea7\u51fa\u542b UI \u7ae0\u8282\u7684\u6280\u672f\u65b9\u6848", "eval_id": 1, "outputs": [{"name": "report.txt", "type": "text", "content": "status: DONE\nfiles_produced:\n  - .autopilot/login-page/tech-spec.md\n  - iteration-1/login-page-ui/with_skill/outputs/tech-spec.md\nnext_stage_suggestion: plan-stories\naffected_modules:\n  - DemoApp/SceneDelegate.swift\n  - DemoApp/ViewController.swift\n  - DemoApp/LoginViewController.swift\n  - DemoApp/PhoneLoginViewController.swift\n  - DemoApp/MockURLProtocol.swift\n  - DemoApp/MockRouter.swift\n  - DemoApp/LoginModels.swift\n  - DemoApp/UserDefaults+Login.swift\n  - DemoApp/Toast.swift\n  - DemoApp/Assets.xcassets/BrandLogo.imageset\nkey_decisions:\n  - Mock \u67b6\u6784: URLProtocol + MockRouter \u2014 \u7528\u6237 Phase 2 \u786e\u8ba4 URLSession URLProtocol Mock\n  - \u767b\u5f55\u4e3b\u5c4f: \u65b0\u5efa LoginViewController \u2014 \u7528\u6237 Phase 2 \u786e\u8ba4\uff0cViewController \u4ec5\u4f5c Demo \u5165\u53e3\n  - \u624b\u673a\u53f7\u9875\u5bfc\u822a: UINavigationController push \u2014 \u7528\u6237 Phase 2 \u786e\u8ba4\n  - Token \u5b58\u50a8: UserDefaults \u2014 requirement \u6f84\u6e05\n  - \u8bbe\u5907\u6307\u7eb9: \u56fa\u5b9a deviceId \u2014 requirement \u6f84\u6e05\uff0c\u4e0d\u505a\u771f\u5b9e\u6307\u7eb9\nmigration_required: false\nrollback_plan_summary: \u65e0\u6570\u636e\u8fc1\u79fb\uff1b\u56de\u6eda\u4e3a\u79fb\u9664\u65b0\u589e Swift \u6587\u4ef6\u5e76\u6062\u590d SceneDelegate \u6839\u63a7\u5236\u5668\u914d\u7f6e\nreviewer_triggered: false\nreviewer_rounds: 0\nconcerns:\n  - fixture inputs \u76ee\u5f55\u7f3a\u5c11 mock-api-login.md\uff0c\u63a5\u53e3\u7ec6\u8282\u5f15\u7528\u4e3b\u4ed3\u5e93\u540c\u540d\u6587\u6863\n  - DemoApp \u73b0\u6709\u5b9e\u73b0 UI \u8272\u503c\u4e0e fixture PRD \u4e0d\u4e00\u81f4\uff0c\u5f00\u53d1\u9700\u6309 PRD \u91cd\u5bf9\u9f50\n"}, {"name": "tech-spec.md", "type": "text", "content": "# \u6280\u672f\u65b9\u6848 - login-page\n\n## 1. \u9700\u6c42\u6458\u8981\n\n\u5728 DemoApp\uff08Swift / UIKit\uff09\u4e2d\u5b9e\u73b0\u56fd\u91d1\u8bc1\u5238\u767b\u5f55\u4e3b\u5c4f\u4e0e\u624b\u673a\u53f7\u9a8c\u8bc1\u7801\u767b\u5f55\u9875\uff1a\u5c55\u793a\u54c1\u724c\u4e0e\u53cc\u767b\u5f55\u5165\u53e3\u3001\u534f\u8bae\u52fe\u9009\u6821\u9a8c\u3001\u5feb\u6377\u767b\u5f55\uff08\u56fa\u5b9a deviceId \u8d70 mock quick-login\uff09\u3001\u624b\u673a\u53f7\u9875\u5b8c\u6574 sms-login / send-sms \u6d41\u7a0b\uff1bToken \u5b58 UserDefaults\uff1b6 \u4e2a\u767b\u5f55\u76f8\u5173\u63a5\u53e3\u7531\u672c\u5730 Mock \u8fd4\u56de\u56fa\u5b9a JSON\u3002\u672c\u671f\u4e0d\u542b\u534f\u8bae\u8be6\u60c5 WebView\u3001\u9996\u9875\u8df3\u8f6c\u4e0e\u771f\u5b9e\u8bbe\u5907\u6307\u7eb9\u3002\n\n## 2. \u5f71\u54cd\u6a21\u5757\u5217\u8868\n\n| \u6a21\u5757 / \u6587\u4ef6 | \u53d8\u66f4\u7c7b\u578b | \u5173\u8054 AC |\n|-------------|----------|---------|\n| `DemoApp/SceneDelegate.swift` | \u4fee\u6539 | AC1, AC6 |\n| `DemoApp/ViewController.swift` | \u4fee\u6539 | AC1 |\n| `DemoApp/LoginViewController.swift` | \u65b0\u589e | AC1, AC2, AC3, AC4 |\n| `DemoApp/PhoneLoginViewController.swift` | \u65b0\u589e | AC4, AC5, AC6, AC7 |\n| `DemoApp/MockURLProtocol.swift` | \u65b0\u589e | AC6, AC7 |\n| `DemoApp/MockRouter.swift` | \u65b0\u589e | AC3, AC5, AC6, AC7 |\n| `DemoApp/LoginModels.swift` | \u65b0\u589e | AC3, AC5, AC6 |\n| `DemoApp/UserDefaults+Login.swift` | \u65b0\u589e | AC3 |\n| `DemoApp/Toast.swift` | \u65b0\u589e | AC2, AC7 |\n| `DemoApp/Assets.xcassets/BrandLogo.imageset` | \u590d\u7528 | AC1 |\n\n## 3. \u6280\u672f\u65b9\u6848\u8be6\u60c5\n\n### 3.1 \u6a21\u5757\u5212\u5206\n\n**\u5165\u53e3\u4e0e\u5bfc\u822a**\n\n- `SceneDelegate`\uff1a\u542f\u52a8\u65f6 `URLProtocol.registerClass(MockURLProtocol.self)`\uff0c\u6839\u63a7\u5236\u5668\u4e3a `UINavigationController(rootViewController: ViewController())`\u3002\n- `ViewController`\uff1a\u4fdd\u7559\u4e3a Demo \u5165\u53e3\u9875\uff08\u300c\u8fdb\u5165\u767b\u5f55\u9875\u300d\uff09\uff0c`push` \u81f3 `LoginViewController`\uff0c\u4e0d\u627f\u8f7d\u767b\u5f55 UI \u903b\u8f91\u3002\n\n**UI \u5c42**\n\n- `LoginViewController`\uff08\u65b0\u5efa\uff09\uff1a\u767b\u5f55\u4e3b\u5c4f\u2014\u2014Logo\u3001\u54c1\u724c\u540d\u3001\u5feb\u6377\u767b\u5f55 / \u624b\u673a\u53f7\u767b\u5f55\u6309\u94ae\u3001\u534f\u8bae\u52fe\u9009\u533a\uff1b\u8d1f\u8d23\u534f\u8bae\u6821\u9a8c\u3001\u5feb\u6377\u767b\u5f55\u8bf7\u6c42\u3001\u624b\u673a\u53f7\u5165\u53e3\u5bfc\u822a\u3002\n- `PhoneLoginViewController`\uff08\u65b0\u5efa\uff09\uff1a\u624b\u673a\u53f7 + \u9a8c\u8bc1\u7801\u8868\u5355\u3001\u83b7\u53d6\u9a8c\u8bc1\u7801\uff0860s \u5012\u8ba1\u65f6\uff09\u3001\u767b\u5f55\u63d0\u4ea4\u3002\n\n**\u7f51\u7edc Mock \u5c42**\n\n- `MockURLProtocol`\uff1a\u7ee7\u627f `URLProtocol`\uff0c\u62e6\u622a `mock.example.com` \u8bf7\u6c42\uff0c\u59d4\u6258 `MockRouter` \u8fd4\u56de JSON\u3002\n- `MockRouter`\uff1a\u5355\u4f8b\uff0c\u7ef4\u62a4 `METHOD path` \u2192 \u56fa\u5b9a\u54cd\u5e94\u4f53 / \u53ef\u9009\u5ef6\u8fdf\u6620\u5c04\uff0c\u8986\u76d6 6 \u4e2a\u63a5\u53e3\u3002\n\n**\u6570\u636e\u4e0e\u5de5\u5177**\n\n- `LoginModels`\uff1a`Codable` \u6a21\u578b\uff08\u7edf\u4e00 `APIResponse<T>`\u3001`LoginData`\u3001`UserInfo`\u3001\u534f\u8bae\u7ed3\u6784\u7b49\uff09\u3002\n- `UserDefaults+Login`\uff1a\u5c01\u88c5 `loginToken`\u3001`loginRefreshToken`\u3001`loginTokenExpiry` \u8bfb\u5199\u4e0e `clearLoginSession()`\u3002\n- `Toast`\uff1a\u4e3b\u7ebf\u7a0b\u5c55\u793a\u77ed\u65f6\u63d0\u793a\uff08\u534f\u8bae\u672a\u52fe\u9009\u3001\u4e1a\u52a1\u9519\u8bef\u7801\u6587\u6848\uff09\u3002\n\n### 3.2 \u6570\u636e\u6d41\n\n```\nApp \u542f\u52a8\n  SceneDelegate \u2192 register MockURLProtocol\n  \u2192 UINavigationController(ViewController)\n\nViewController \u2192 push LoginViewController\n\nLoginViewController.viewDidLoad\n  \u2192 GET https://mock.example.com/api/user/agreements\uff08\u586b\u5145\u534f\u8bae\u94fe\u63a5\u6587\u6848\uff09\n  \u2192 \u7528\u6237\u52fe\u9009\u534f\u8bae checkbox\n\n\u5feb\u6377\u767b\u5f55 tap\n  \u2192 \u672a\u52fe\u9009 \u2192 Toast\u300c\u8bf7\u5148\u540c\u610f\u7528\u6237\u534f\u8bae\u548c\u9690\u79c1\u534f\u8bae\u300d\n  \u2192 \u5df2\u52fe\u9009 \u2192 POST /api/auth/quick-login { deviceId: \"device_demo_fixed\", agreeProtocols: true }\n    \u2192 code 0 \u2192 UserDefaults \u5b58 token \u2192 \u5360\u4f4d\u63d0\u793a\u300c\u767b\u5f55\u6210\u529f\u300d\uff08\u9996\u9875\u540e\u7eed\u8fed\u4ee3\uff09\n    \u2192 code 4006 \u2192 push PhoneLoginViewController\n\n\u624b\u673a\u53f7\u767b\u5f55 tap\n  \u2192 \u534f\u8bae\u6821\u9a8c\u540c\u4e0a \u2192 push PhoneLoginViewController\n\nPhoneLoginViewController\n  \u2192 \u83b7\u53d6\u9a8c\u8bc1\u7801 \u2192 POST /api/auth/send-sms { phone }\n    \u2192 code 0 \u2192 \u542f\u52a8 60s \u5012\u8ba1\u65f6\uff0c\u6309\u94ae disabled\uff0c\u6587\u6848\u300c\u91cd\u65b0\u53d1\u9001(Ns)\u300d\n    \u2192 code 4004 \u2192 Toast message\n  \u2192 \u767b\u5f55 \u2192 POST /api/auth/sms-login { phone, smsCode, agreeProtocols: true }\n    \u2192 code 0 \u2192 \u5b58 token \u2192 pop \u56de\u4e0a\u4e00\u9875 + \u5360\u4f4d\u6210\u529f\u63d0\u793a\n    \u2192 code 4003 \u2192 Toast\u300c\u9a8c\u8bc1\u7801\u9519\u8bef\u6216\u5df2\u8fc7\u671f\u300d\n```\n\n\u7f51\u7edc\u8bf7\u6c42\u7edf\u4e00\u4f7f\u7528 `URLSession.shared`\uff0cBase URL `https://mock.example.com`\uff0c\u7531 `MockURLProtocol` \u5728\u8fdb\u7a0b\u5185\u62e6\u622a\uff0c\u4e0d\u53d1\u8d77\u771f\u5b9e\u5916\u7f51\u8bf7\u6c42\u3002\n\n### 3.3 \u5173\u952e\u5b9e\u73b0\u8def\u5f84\uff08\u4f2a\u4ee3\u7801\uff09\n\n```swift\n// SceneDelegate\nfunc scene(_ scene: UIScene, willConnectTo ...) {\n    URLProtocol.registerClass(MockURLProtocol.self)\n    window?.rootViewController = UINavigationController(rootViewController: ViewController())\n}\n\n// MockURLProtocol\noverride class func canInit(with request: URLRequest) -> Bool {\n    request.url?.host == \"mock.example.com\"\n}\noverride func startLoading() {\n    guard let mock = MockRouter.shared.match(request) else { /* 404 JSON */ return }\n    // \u53ef\u9009 delay \u540e didReceive + didLoad + didFinishLoading\n}\n\n// LoginViewController \u2014 \u5feb\u6377\u767b\u5f55\nfunc quickLoginTapped() {\n    guard agreementChecked else { Toast.show(\"\u8bf7\u5148\u540c\u610f\u7528\u6237\u534f\u8bae\u548c\u9690\u79c1\u534f\u8bae\"); return }\n    POST quick-login \u2192 decode APIResponse<LoginData>\n    switch code {\n    case 0: UserDefaults.standard.saveLogin(data); showSuccessPlaceholder()\n    case 4006: navigationController?.pushViewController(PhoneLoginViewController(), animated: true)\n    default: Toast.show(message)\n    }\n}\n\n// PhoneLoginViewController \u2014 \u5012\u8ba1\u65f6\nfunc startCountdown(seconds: Int = 60) {\n    sendCodeButton.isEnabled = false\n    timer = Timer.scheduledTimer { /* \u66f4\u65b0\u6807\u9898\uff0c\u81f3 0 \u6062\u590d\u300c\u83b7\u53d6\u9a8c\u8bc1\u7801\u300d */ }\n}\ndeinit { timer?.invalidate() }\n```\n\n### 3.4 \u5173\u952e\u51b3\u7b56\n\n| \u51b3\u7b56\u70b9 | \u9009\u5b9a\u65b9\u6848 | \u7406\u7531\uff08\u57fa\u4e8e\u9879\u76ee\u7ea6\u675f / \u7528\u6237\u5bf9\u9f50\u7b54\u590d\uff09 |\n|--------|----------|-------------------------------------|\n| Mock \u67b6\u6784 | `URLProtocol` + `MockRouter` \u96c6\u4e2d\u8def\u7531 | \u7528\u6237 Phase 2 \u786e\u8ba4\uff1b\u4e0e `URLSession` \u8c03\u7528\u65b9\u5f0f\u4e00\u81f4\uff0c6 \u63a5\u53e3\u589e\u5220\u53ea\u6539 Router\uff0c\u4e0d\u4fb5\u5165 VC |\n| \u767b\u5f55\u4e3b\u5c4f VC | \u65b0\u5efa `LoginViewController` | \u7528\u6237 Phase 2 \u786e\u8ba4\uff1b`ViewController` \u4ec5\u4f5c Demo \u5165\u53e3\uff0c\u804c\u8d23\u5206\u79bb |\n| \u624b\u673a\u53f7\u9875\u5448\u73b0 | `navigationController?.push` | \u7528\u6237 Phase 2 \u786e\u8ba4\uff1b\u4e0e\u4e3b\u5c4f\u540c\u5c5e\u767b\u5f55\u6808\uff0c\u7cfb\u7edf\u8fd4\u56de\u624b\u52bf\u4e00\u81f4 |\n| Token \u5b58\u50a8 | `UserDefaults` | requirement \u6f84\u6e05\uff1a\u672c\u671f\u7b80\u5316\uff0c\u4e0d\u5f15\u5165 Keychain |\n| \u8bbe\u5907\u6307\u7eb9 | \u56fa\u5b9a `deviceId` \u5b57\u7b26\u4e32 | requirement\uff1a\u4e0d\u505a\u771f\u5b9e\u6307\u7eb9\uff0cmock quick-login \u53ef\u6d4b |\n| UI \u6784\u5efa | \u7eaf\u4ee3\u7801 `NSLayoutConstraint` | DemoApp \u73b0\u6709\u6a21\u5f0f\uff1bPRD \u5df2\u7ed9\u51fa\u5c3a\u5bf8\u4e0e\u8272\u503c\uff0c\u65e0\u9700 Storyboard |\n\n## 4. \u63a5\u53e3\u5951\u7ea6\n\nBase\uff1a`https://mock.example.com`\u3002\u516c\u5171\u5305\u88c5\uff1a`{ code: Int, message: String, data: T? }`\u3002\n\n| \u65b9\u6cd5 | \u8def\u5f84 | \u8bf7\u6c42 | \u6210\u529f data | \u4e3b\u8981\u9519\u8bef\u7801 |\n|------|------|------|-----------|------------|\n| POST | `/api/auth/quick-login` | `{ deviceId, agreeProtocols }` | token, refreshToken, expiresIn, isNewUser, user | 4006 \u8bbe\u5907\u672a\u7ed1\u5b9a |\n| POST | `/api/auth/sms-login` | `{ phone, smsCode, agreeProtocols }` | \u540c\u4e0a | 4003 \u9a8c\u8bc1\u7801\u9519\u8bef |\n| POST | `/api/auth/send-sms` | `{ phone }` | smsCode, expiresIn, resendAfter\uff08Mock \u8fd4\u56de\u56fa\u5b9a\u7801\uff09 | 4004 \u53d1\u9001\u9891\u7e41 |\n| POST | `/api/auth/refresh-token` | `{ refreshToken }` | token, refreshToken, expiresIn | 4005 \u8fc7\u671f |\n| POST | `/api/auth/logout` | Header `Authorization: Bearer <token>` | null | \u2014 |\n| GET | `/api/user/agreements` | \u65e0 | userAgreement, privacyPolicy \u6807\u9898\u4e0e url | \u2014 |\n\nMock \u884c\u4e3a\u7ea6\u5b9a\uff08\u4e0e `inputs/mock-api-login.md` \u4e00\u81f4\uff09\uff1a\n\n- \u5feb\u6377\u767b\u5f55\u9ed8\u8ba4 `code: 0`\uff1b\u6d4b\u8bd5\u672a\u7ed1\u5b9a\u573a\u666f\u53ef\u914d\u7f6e\u8fd4\u56de `4006`\u3002\n- `send-sms` \u6210\u529f\u8fd4\u56de `resendAfter: 60`\uff0c\u5ba2\u6237\u7aef\u636e\u6b64\u5012\u8ba1\u65f6\u3002\n- \u975e 0 `code` \u65f6 `Toast` \u5c55\u793a `message`\uff08AC7\uff09\u3002\n\n## 5. UI \u5b9e\u73b0\u65b9\u6848\n\n### 5.1 UI \u4fe1\u606f\u6e90\n\n| \u9879\u76ee | \u5185\u5bb9 |\n|------|------|\n| \u9879\u76ee\u7c7b\u578b / \u6846\u67b6 | iOS / UIKit\uff0c\u7eaf\u4ee3\u7801 Auto Layout |\n| \u8bbe\u8ba1\u7a3f | `inputs/prd-requirements.md` \u6587\u5b57\u89c4\u683c\uff08fixture \u65e0 Figma\uff09 |\n| \u8bbe\u8ba1\u4f53\u7cfb | \u5355\u6b21\u9700\u6c42\u81ea\u5b9a\u4e49\u8272\u503c\uff1bLogo \u4f7f\u7528 `Assets.xcassets/BrandLogo` |\n\n### 5.2 \u89c6\u56fe\u7ed3\u6784\n\n**LoginViewController\uff08\u767b\u5f55\u4e3b\u5c4f\uff0c\u9690\u85cf\u7cfb\u7edf\u5bfc\u822a\u680f\uff09**\n\n- \u5168\u5c4f\u80cc\u666f `#F5F6F8`\n- \u9876\u90e8\uff1aLogo `UIImageView` 80\u00d780\uff0c\u9876\u90e8\u8ddd safeArea 120pt\uff0c\u6c34\u5e73\u5c45\u4e2d\n- Logo \u4e0b\uff1a\u54c1\u724c\u540d `UILabel`\u300c\u56fd\u91d1\u8bc1\u5238\u300d\uff0c24pt \u7c97\u4f53 `#1A1A1A`\uff0c\u95f4\u8ddd 16pt\n- \u4e2d\u90e8\uff08\u5782\u76f4\u6808\uff0c\u5de6\u53f3\u8fb9\u8ddd 24pt\uff09\uff1a\u300c\u5feb\u6377\u767b\u5f55\u300d\u4e3b\u6309\u94ae \u2192 \u95f4\u8ddd 12pt \u2192\u300c\u624b\u673a\u53f7\u767b\u5f55/\u6ce8\u518c\u300d\u6b21\u6309\u94ae\n- \u5e95\u90e8\uff08safeArea \u4e0a 24pt\uff09\uff1a\u534f\u8bae\u884c\u2014\u201416\u00d716 \u52fe\u9009\u6846 + 12pt `#666666` \u6587\u6848\uff08\u542b\u53ef\u70b9\u51fb\u534f\u8bae\u540d\uff0c\u672c\u671f\u70b9\u51fb\u4ec5 Toast\u300c\u534f\u8bae\u8be6\u60c5\u540e\u7eed\u8fed\u4ee3\u300d\uff09\n\n**PhoneLoginViewController\uff08\u7cfb\u7edf\u5bfc\u822a\u680f\u663e\u793a\uff0c\u6807\u9898\u300c\u624b\u673a\u53f7\u767b\u5f55/\u6ce8\u518c\u300d\uff0c\u5de6\u4fa7\u8fd4\u56de\uff09**\n\n- \u80cc\u666f `#F5F6F8`\n- \u8868\u5355\u533a\uff08\u5de6\u53f3 24pt\uff0c\u8ddd\u5bfc\u822a\u680f\u4e0b 32pt\uff09\uff1a\u624b\u673a\u53f7 `UITextField` + \u5e95\u90e8\u5206\u5272\u7ebf \u2192 \u9a8c\u8bc1\u7801\u884c\uff08\u5de6\u4fa7\u8f93\u5165\u6846 + \u53f3\u4fa7\u300c\u83b7\u53d6\u9a8c\u8bc1\u7801\u300d\u6309\u94ae\uff0c\u540c\u4e00\u884c\u6216\u9a8c\u8bc1\u7801\u5728\u4e0a\u3001\u6309\u94ae\u53f3\u5bf9\u9f50\uff09\n- \u5e95\u90e8\uff1a\u4e3b\u6309\u94ae\u300c\u767b\u5f55\u300d\uff0c\u8ddd\u8868\u5355 32pt\uff0c\u5de6\u53f3 24pt\n\n### 5.3 \u5173\u952e\u7ec4\u4ef6\u6e05\u5355\n\n| \u7ec4\u4ef6 | \u7c7b\u578b | \u6765\u6e90 | \u7528\u9014 |\n|------|------|------|------|\n| `logoImageView` | \u65b0\u589e | `BrandLogo` asset | AC1 Logo |\n| `brandLabel` | \u65b0\u589e | UILabel | AC1 \u54c1\u724c\u540d |\n| `quickLoginButton` | \u65b0\u589e | UIButton | AC2\u3001AC3 \u5feb\u6377\u767b\u5f55 |\n| `phoneEntryButton` | \u65b0\u589e | UIButton | AC4 \u624b\u673a\u53f7\u5165\u53e3 |\n| `agreementCheckbox` | \u65b0\u589e | UIButton toggle | AC2 \u534f\u8bae\u52fe\u9009 |\n| `agreementLabel` | \u65b0\u589e | UILabel / \u5bcc\u6587\u672c | AC1 \u534f\u8bae\u6587\u6848 |\n| `phoneField` | \u65b0\u589e | UITextField `.phonePad` | AC5 \u624b\u673a\u53f7 |\n| `codeField` | \u65b0\u589e | UITextField `.numberPad` | AC5 \u9a8c\u8bc1\u7801 |\n| `sendCodeButton` | \u65b0\u589e | UIButton | AC5 \u53d1\u7801\u4e0e\u5012\u8ba1\u65f6 |\n| `submitLoginButton` | \u65b0\u589e | UIButton | AC5 sms-login |\n| `Toast` | \u65b0\u589e | UIView \u5de5\u5177 | AC2\u3001AC7 \u63d0\u793a |\n\n### 5.4 \u72b6\u6001\u4e0e\u4ea4\u4e92\n\n| \u72b6\u6001 / \u4ea4\u4e92\u70b9 | \u89e6\u53d1 | UI \u8868\u73b0 / \u52a8\u6548 |\n|---------------|------|----------------|\n| \u521d\u59cb | `viewDidLoad` | \u534f\u8bae\u672a\u52fe\u9009\uff1b\u4e3b\u6309\u94ae\u53ef\u70b9\u4f46\u903b\u8f91\u62e6\u622a |\n| \u534f\u8bae\u672a\u52fe\u9009\u70b9\u767b\u5f55 | tap \u4efb\u4e00\u767b\u5f55\u6309\u94ae | Toast\u300c\u8bf7\u5148\u540c\u610f\u7528\u6237\u534f\u8bae\u548c\u9690\u79c1\u534f\u8bae\u300d |\n| \u52fe\u9009\u534f\u8bae | tap checkbox | \u56fe\u6807 square \u2192 checkmark.square.fill |\n| \u5feb\u6377\u767b\u5f55\u6210\u529f | quick-login `code==0` | \u5199 token\uff1bAlert/Toast\u300c\u767b\u5f55\u6210\u529f\u300d\u5360\u4f4d |\n| \u8bbe\u5907\u672a\u7ed1\u5b9a | `code==4006` | `push` PhoneLoginViewController |\n| \u8fdb\u5165\u624b\u673a\u53f7\u9875 | \u624b\u673a\u53f7\u6309\u94ae / 4006 | `push`\uff0c\u5bfc\u822a\u680f\u8fd4\u56de pop |\n| \u53d1\u7801\u6210\u529f | send-sms `code==0` | \u6309\u94ae disabled\uff1b\u6807\u9898 `\u91cd\u65b0\u53d1\u9001(60s)` \u6bcf\u79d2\u9012\u51cf |\n| \u53d1\u7801\u9891\u7e41 | `code==4004` | Toast `message` |\n| \u9a8c\u8bc1\u7801\u9519\u8bef | sms-login `code==4003` | Toast\u300c\u9a8c\u8bc1\u7801\u9519\u8bef\u6216\u5df2\u8fc7\u671f\u300d |\n| \u767b\u5f55\u6210\u529f | sms-login `code==0` | \u5b58 token\uff1b`pop` + \u6210\u529f\u5360\u4f4d\u63d0\u793a |\n| \u624b\u673a\u53f7\u8f93\u5165 | `shouldChangeCharactersIn` | \u4ec5\u4fdd\u7559\u6570\u5b57\uff0c\u6700\u591a 11 \u4f4d |\n| \u952e\u76d8 | field \u805a\u7126 | `inputAccessoryView`\u300c\u5b8c\u6210\u300d\u6536\u8d77\u952e\u76d8 |\n\n### 5.5 \u5173\u952e\u6837\u5f0f\n\n| \u5143\u7d20 | \u6837\u5f0f | \u5907\u6ce8 |\n|------|------|------|\n| \u9875\u9762\u80cc\u666f | `#F5F6F8` | PRD |\n| Logo | 80\u00d780 pt\uff0c`scaleAspectFit` | PRD |\n| \u54c1\u724c\u540d | 24pt Bold\uff0c`#1A1A1A`\uff0cPingFang SC / system bold | PRD |\n| \u5feb\u6377\u767b\u5f55\u6309\u94ae | \u9ad8 48pt\uff0c\u5706\u89d2 8pt\uff0c\u80cc\u666f `#C8102E`\uff0c\u6807\u9898\u767d\u8272 16pt Medium | PRD \u4e3b\u6309\u94ae |\n| \u624b\u673a\u53f7\u5165\u53e3\u6309\u94ae | \u9ad8 48pt\uff0c\u5706\u89d2 8pt\uff0c\u80cc\u666f\u767d\uff0c\u63cf\u8fb9 1pt `#C8102E`\uff0c\u6807\u9898 `#C8102E` 16pt | PRD \u6b21\u6309\u94ae |\n| \u534f\u8bae\u533a | \u5b57\u53f7 12pt `#666666`\uff1b\u52fe\u9009\u6846 16\u00d716\uff0c\u672a\u9009\u63cf\u8fb9 `#CCCCCC`\uff0c\u9009\u4e2d\u586b\u5145 `#C8102E` | PRD |\n| \u8f93\u5165\u6846 | \u9ad8 44pt\uff0c\u80cc\u666f `#FFFFFF`\uff0c\u5706\u89d2 8pt\uff0c\u5185\u8fb9\u8ddd 12pt\uff0cplaceholder `#999999` | \u624b\u673a\u53f7\u9875 |\n| \u83b7\u53d6\u9a8c\u8bc1\u7801\u6309\u94ae | \u9ad8 36pt\uff0c\u6700\u5c0f\u5bbd 100pt\uff0c\u5706\u89d2 6pt\uff0c`#C8102E` \u5e95\u767d\u5b57\uff1bdisabled \u6001 `#CCCCCC` \u5e95 | \u4e0e\u4e3b\u8272\u4e00\u81f4 |\n| \u767b\u5f55\u6309\u94ae | \u540c\u4e3b\u6309\u94ae\u89c4\u683c 48pt / 8pt / `#C8102E` | \u624b\u673a\u53f7\u9875\u5e95\u90e8 |\n\n## 6. \u6d4b\u8bd5\u7b56\u7565\n\n| \u6d4b\u8bd5\u7c7b\u578b | \u8986\u76d6\u76ee\u6807 | \u5173\u8054 AC |\n|----------|----------|---------|\n| \u5355\u5143\u6d4b\u8bd5 | `MockRouter.match` \u516d\u8def\u7531\u547d\u4e2d\u3001404 \u672a\u6ce8\u518c\u8def\u5f84 | AC6 |\n| \u5355\u5143\u6d4b\u8bd5 | `UserDefaults+Login` \u8bfb\u5199\u4e0e `clearLoginSession` | AC3 |\n| \u5355\u5143\u6d4b\u8bd5 | \u624b\u673a\u53f7 11 \u4f4d\u8fc7\u6ee4\u3001\u5012\u8ba1\u65f6 Timer `deinit` \u91ca\u653e | AC5 |\n| \u624b\u52a8 / UI \u6d4b\u8bd5 | \u4e3b\u5c4f\u5e03\u5c40\u4e0e\u534f\u8bae Toast | AC1, AC2 |\n| \u624b\u52a8 / UI \u6d4b\u8bd5 | \u5feb\u6377\u767b\u5f55\u5b58 token\uff1b4006 push \u624b\u673a\u53f7\u9875 | AC3, AC4 |\n| \u624b\u52a8 / UI \u6d4b\u8bd5 | \u53d1\u7801\u5012\u8ba1\u65f6\u3001sms-login \u6210\u529f\u4e0e 4003 Toast | AC5, AC7 |\n| \u624b\u52a8 / UI \u6d4b\u8bd5 | \u516d\u63a5\u53e3\u5747\u53ef\u88ab Mock \u547d\u4e2d | AC6 |\n\n## 10. \u98ce\u9669\u8bc4\u4f30\n\n| \u98ce\u9669 | \u7b49\u7ea7 | \u7f13\u89e3\u63aa\u65bd |\n|------|------|----------|\n| fixture \u65e0 `mock-api-login.md` \u6587\u4ef6\uff0c\u5951\u7ea6\u4ee5 requirement \u5f15\u7528\u4e3a\u51c6 | \u4f4e | \u5b9e\u73b0\u65f6\u4ee5\u4ed3\u5e93 `.autopilot/login-page/inputs/mock-api-login.md` \u6216\u540c\u7b49\u6587\u6863\u4e3a\u51c6\uff0cRouter \u54cd\u5e94\u4e0e\u6587\u6863\u9010\u5b57\u6bb5\u5bf9\u9f50 |\n| \u5012\u8ba1\u65f6 Timer \u672a invalidate | \u4e2d | `viewWillDisappear` / `deinit` \u4e2d `invalidate()` |\n| UserDefaults \u5b58 token \u5b89\u5168\u6027\u4e0d\u8db3 | \u4f4e | \u4e0e requirement \u4e00\u81f4\uff0c\u540e\u7eed\u8fed\u4ee3 Keychain |\n| PRD \u4e0e DemoApp \u73b0\u6709\u5b9e\u73b0\u8272\u503c\u4e0d\u4e00\u81f4 | \u4e2d | \u4ee5 `inputs/prd-requirements.md` \u4e3a\u51c6\u91cd\u505a\u767b\u5f55\u9875\u6837\u5f0f |\n"}], "grading": {"expectations": [{"text": "outputs \u5b58\u5728 tech-spec.md", "passed": true, "evidence": "exists"}, {"text": "\u542b UI 5.1-5.2 \u6216\u7b49\u4ef7\u7ae0\u8282", "passed": true, "evidence": "UI sections present"}, {"text": "\u63d0\u53ca URLProtocol/Mock", "passed": true, "evidence": "found mock layer"}, {"text": "\u63d0\u53ca LoginViewController", "passed": true, "evidence": "found"}, {"text": "UI \u6709\u5177\u4f53\u6837\u5f0f\u6570\u503c", "passed": true, "evidence": "color/size tokens found"}], "pass_rate": 1.0, "passed": 5, "total": 5}}, {"id": "login-page-ui-without_skill", "prompt": "\u57fa\u4e8e requirement.md \u4e3a login-page \u4ea7\u51fa\u542b UI \u7ae0\u8282\u7684\u6280\u672f\u65b9\u6848", "eval_id": 1, "outputs": [{"name": "report.txt", "type": "text", "content": "Baseline eval (NO skill) \u2014 login-page-ui\n========================================\n\nWorking directory: fixtures/login-page-ui\nExplored: DemoApp/ (Swift UIKit, existing Login/Phone/Mock implementation)\nInputs: .autopilot/login-page/requirement.md, inputs/prd-requirements.md\nUser prefs applied: URLProtocol mock | new LoginViewController | push phone login page\n\nOutputs\n-------\ntech-spec.md:\n  /Users/linxiaopo/Desktop/Autopolit-AI-Coding/.cursor/skills/tech-spec-design-workspace/iteration-1/login-page-ui/without_skill/outputs/tech-spec.md\n\nreport.txt:\n  /Users/linxiaopo/Desktop/Autopolit-AI-Coding/.cursor/skills/tech-spec-design-workspace/iteration-1/login-page-ui/without_skill/outputs/report.txt\n\nSummary\n-------\n- Produced tech-spec for login-page covering AC1\u2013AC7: main login screen + phone SMS flow.\n- Architecture: MockURLProtocol + MockRouter (6 APIs), LoginViewController (new), PhoneLoginViewController via navigation push, token in UserDefaults.\n- UI section maps PRD tokens (#F5F6F8 bg, 80\u00d780 logo, #C8102E buttons 48pt/8pt radius, 12pt agreement area) with view hierarchy, components, interaction table, and styles.\n- Key decisions table documents user-aligned choices (URLProtocol, new VC, push).\n- Noted gap: fixture references mock-api-login.md but file absent; contract derived from requirement + DemoApp MockRouter.\n"}, {"name": "tech-spec.md", "type": "text", "content": "# \u6280\u672f\u65b9\u6848 - login-page\n\n## 1. \u9700\u6c42\u6458\u8981\n\n\u5728 DemoApp\uff08Swift / UIKit\uff09\u4e2d\u5b9e\u73b0\u767b\u5f55\u4e3b\u5c4f\u4e0e\u624b\u673a\u53f7\u9a8c\u8bc1\u7801\u767b\u5f55\u9875\uff1a\u5c55\u793a\u54c1\u724c\u4e0e\u53cc\u767b\u5f55\u5165\u53e3\u3001\u534f\u8bae\u52fe\u9009\u6821\u9a8c\u3001\u5feb\u6377\u767b\u5f55\uff08\u56fa\u5b9a deviceId \u8d70 mock\uff09\u3001\u624b\u673a\u53f7\u767b\u5f55\uff08push \u8868\u5355\u9875\uff0csend-sms + sms-login\uff09\u3002Token \u5b58 UserDefaults\uff1b\u7f51\u7edc\u8d70\u672c\u5730 Mock\uff0c\u4e0d\u4f9d\u8d56\u8fdc\u7aef\u3002\u534f\u8bae\u8be6\u60c5\u9875\u3001\u9996\u9875\u8df3\u8f6c\u672c\u671f\u4e0d\u505a\u3002\n\n## 2. \u5f71\u54cd\u6a21\u5757\u5217\u8868\n\n| \u6a21\u5757 / \u6587\u4ef6 | \u53d8\u66f4\u7c7b\u578b | \u5173\u8054 AC |\n|-------------|----------|---------|\n| `DemoApp/SceneDelegate.swift` | \u4fee\u6539 | AC1, AC6 |\n| `DemoApp/ViewController.swift` | \u4fdd\u7559\uff08\u5165\u53e3\uff09 | AC1 |\n| `DemoApp/LoginViewController.swift` | \u65b0\u589e/\u91cd\u6784 | AC1, AC2, AC3, AC4, AC7 |\n| `DemoApp/PhoneLoginViewController.swift` | \u65b0\u589e | AC4, AC5, AC6, AC7 |\n| `DemoApp/MockURLProtocol.swift` | \u65b0\u589e | AC6 |\n| `DemoApp/MockRouter.swift` | \u65b0\u589e | AC6, AC7 |\n| `DemoApp/LoginModels.swift` | \u65b0\u589e | AC3, AC5, AC7 |\n| `DemoApp/UserDefaults+Login.swift` | \u65b0\u589e | AC3 |\n| `DemoApp/Toast.swift` | \u65b0\u589e | AC2, AC7 |\n| `DemoApp/Assets.xcassets/BrandLogo` | \u590d\u7528 | AC1 |\n\n## 3. \u6280\u672f\u65b9\u6848\u8be6\u60c5\n\n### 3.1 \u6a21\u5757\u5212\u5206\n\n| \u5c42\u7ea7 | \u804c\u8d23 |\n|------|------|\n| **\u5165\u53e3** | `ViewController` \u63d0\u4f9b\u300c\u8fdb\u5165\u767b\u5f55\u9875\u300d\uff1b`SceneDelegate` \u6ce8\u518c Mock\u3001\u6302\u8f7d `UINavigationController` |\n| **UI** | `LoginViewController` \u4e3b\u5c4f\uff1b`PhoneLoginViewController` \u624b\u673a\u53f7\u9875\uff08navigation push\uff09 |\n| **\u7f51\u7edc Mock** | `MockURLProtocol` \u62e6\u622a `mock.example.com`\uff1b`MockRouter` \u7ef4\u62a4 6 \u6761\u8def\u7531\u4e0e JSON |\n| **\u6570\u636e** | `LoginModels`\uff08Codable\uff09\uff1b`UserDefaults+Login`\uff08token / \u534f\u8bae\u52fe\u9009\uff09 |\n| **\u5de5\u5177** | `Toast` \u5168\u5c40\u63d0\u793a |\n\n### 3.2 \u6570\u636e\u6d41\n\n```\nApp \u542f\u52a8\n  SceneDelegate.willConnectTo\n    \u2192 MockURLProtocol.register()\n    \u2192 root = UINavigationController(root: ViewController)\n\nViewController\n  \u2192 tap\u300c\u8fdb\u5165\u767b\u5f55\u9875\u300d\u2192 push LoginViewController\n\nLoginViewController.viewDidLoad\n  \u2192 GET https://mock.example.com/api/user/agreements\uff08\u9884\u62c9\u534f\u8bae\u5143\u6570\u636e\uff0c\u4ec5\u65e5\u5fd7/\u540e\u7eed\u6269\u5c55\uff09\n  \u2192 \u6062\u590d UserDefaults.agreedToProtocols \u5230 checkbox\n\n\u5feb\u6377\u767b\u5f55 tap\n  \u2192 \u672a\u52fe\u9009\u534f\u8bae \u2192 Toast\u300c\u8bf7\u5148\u540c\u610f\u7528\u6237\u534f\u8bae\u548c\u9690\u79c1\u534f\u8bae\u300d\n  \u2192 \u5df2\u52fe\u9009 \u2192 POST /api/auth/quick-login\n       body: { deviceId: \"mock-device-001\", agreeProtocols: true }\n    \u2192 code 0 \u2192 \u5b58 loginToken / refreshToken / expiry \u2192 Toast\u300c\u767b\u5f55\u6210\u529f\u300d\n    \u2192 code 4006 \u2192 push PhoneLoginViewController\n    \u2192 \u5176\u4ed6 code \u2192 Toast message\n\n\u624b\u673a\u53f7\u767b\u5f55 tap\n  \u2192 \u534f\u8bae\u6821\u9a8c\u540c\u4e0a \u2192 push PhoneLoginViewController\n\nPhoneLoginViewController\n  \u2192 send-sms: POST { phone } \u2192 code 0 \u2192 60s \u5012\u8ba1\u65f6\n  \u2192 sms-login: POST { phone, smsCode, agreeProtocols: true }\n    \u2192 code 0 \u2192 \u5b58 token \u2192 pop \u56de\u4e0a\u4e00\u9875\n    \u2192 code 4003 \u2192 Toast\u300c\u9a8c\u8bc1\u7801\u9519\u8bef\uff0c\u8bf7\u91cd\u65b0\u8f93\u5165\u300d\n```\n\n\u6240\u6709 `URLSession.shared` \u8bf7\u6c42\u53d1\u5f80 `https://mock.example.com/...`\uff0c\u7531 `MockURLProtocol` \u5728\u8fdb\u7a0b\u5185\u8fd4\u56de `MockRouter` \u56fa\u5b9a JSON\uff0c\u65e0\u771f\u5b9e\u7f51\u7edc\u3002\n\n### 3.3 \u5173\u952e\u5b9e\u73b0\u8def\u5f84\uff08\u4f2a\u4ee3\u7801\uff09\n\n```swift\n// SceneDelegate \u2014 \u5168\u5c40\u6ce8\u518c Mock\nfunc scene(_ scene: UIScene, willConnectTo ...) {\n    MockURLProtocol.register()\n    window.rootViewController = UINavigationController(rootViewController: ViewController())\n}\n\n// MockURLProtocol\noverride class func canInit(with request: URLRequest) -> Bool {\n    request.url?.host == \"mock.example.com\"\n}\noverride func startLoading() {\n    guard let mock = MockRouter.shared.match(request) else { /* 404 JSON */ return }\n    // \u53ef\u9009 delay \u540e didReceive + didLoad + didFinishLoading\n}\n\n// LoginViewController \u2014 \u5feb\u6377\u767b\u5f55\n@objc func quickLoginTapped() {\n    guard isAgreementChecked else { Toast.show(\"\u8bf7\u5148\u540c\u610f\u7528\u6237\u534f\u8bae\u548c\u9690\u79c1\u534f\u8bae\"); return }\n    var req = URLRequest(url: URL(string: \"https://mock.example.com/api/auth/quick-login\")!)\n    req.httpMethod = \"POST\"\n    req.setValue(\"application/json\", forHTTPHeaderField: \"Content-Type\")\n    req.httpBody = encode([\"deviceId\": \"mock-device-001\", \"agreeProtocols\": true])\n    URLSession.shared.dataTask(with: req) { data, _, _ in\n        let res = decode(LoginResponse<LoginData>.self, from: data)\n        if res.code == 0 { UserDefaults.standard.loginToken = res.data?.token; ... }\n        else if res.code == 4006 { navigationController?.pushViewController(PhoneLoginViewController(), animated: true) }\n        else { Toast.show(res.message) }\n    }.resume()\n}\n\n// PhoneLoginViewController \u2014 \u5012\u8ba1\u65f6\nfunc startCountdown(60) {\n    sendCodeButton.isEnabled = false\n    Timer.scheduledTimer { /* \u66f4\u65b0\u300c\u91cd\u65b0\u53d1\u9001(Ns)\u300d*/ }\n}\n```\n\n### 3.4 \u5173\u952e\u51b3\u7b56\n\n| \u51b3\u7b56\u70b9 | \u9009\u5b9a\u65b9\u6848 | \u7406\u7531 |\n|--------|----------|------|\n| Mock \u67b6\u6784 | `URLProtocol`\uff08`MockURLProtocol`\uff09+ `MockRouter` \u8def\u7531\u8868 | \u7528\u6237\u504f\u597d\uff1b\u4e1a\u52a1\u5c42\u7ee7\u7eed\u7528 `URLSession`\uff0c\u4e0e\u771f\u5b9e\u73af\u5883\u4e00\u81f4\uff0c\u8def\u7531\u96c6\u4e2d\u53ef\u6d4b |\n| \u767b\u5f55\u4e3b\u5c4f VC | **\u65b0\u5efa** `LoginViewController`\uff0c\u4e0d\u590d\u7528\u6a21\u677f `ViewController` | \u7528\u6237\u504f\u597d\uff1b`ViewController` \u4ec5\u4f5c Demo \u5165\u53e3\uff0c\u804c\u8d23\u5206\u79bb |\n| \u624b\u673a\u53f7\u9875\u5448\u73b0 | **navigation push** `PhoneLoginViewController` | \u7528\u6237\u504f\u597d\uff1b\u4e0e\u4e3b\u5c4f\u540c\u4e00\u6808\uff0c\u7cfb\u7edf\u8fd4\u56de\u624b\u52bf\u53ef\u7528 |\n| Token \u5b58\u50a8 | `UserDefaults`\uff08`UserDefaults+Login`\uff09 | requirement \u6f84\u6e05\u7ed3\u8bba |\n| \u8bbe\u5907\u6307\u7eb9 | \u672c\u671f\u56fa\u5b9a `deviceId: \"mock-device-001\"` | \u4e0d\u505a ATT/\u6307\u7eb9\uff0c\u5feb\u6377\u767b\u5f55\u4ec5\u9a8c\u8bc1 Mock \u94fe\u8def |\n| UI \u6784\u5efa | \u7eaf\u4ee3\u7801 `NSLayoutConstraint`\uff0c\u4e0d\u7528 Storyboard \u5e03\u5c40\u767b\u5f55\u9875 | DemoApp \u73b0\u6709\u6a21\u5f0f\uff1bPRD \u5c3a\u5bf8\u53ef\u7cbe\u786e\u7ea6\u675f |\n\n## 4. \u63a5\u53e3\u5951\u7ea6\n\n\u57fa\u7840 URL\uff1a`https://mock.example.com`\uff08\u4ec5 Mock \u57df\u751f\u6548\uff09\n\n\u516c\u5171\u54cd\u5e94\uff1a`{ \"code\": Int, \"message\": String, \"data\": T? }`\n\n| \u65b9\u6cd5 | \u8def\u5f84 | \u8bf7\u6c42\u4f53 | \u6210\u529f data | \u4e1a\u52a1\u9519\u8bef\u7801 |\n|------|------|--------|-----------|------------|\n| POST | `/api/auth/quick-login` | `{ deviceId, agreeProtocols }` | token, refreshToken, expiresIn, user | 4006 \u8bbe\u5907\u672a\u7ed1\u5b9a |\n| POST | `/api/auth/sms-login` | `{ phone, smsCode, agreeProtocols }` | \u540c\u4e0a | 4003 \u9a8c\u8bc1\u7801\u9519\u8bef |\n| POST | `/api/auth/send-sms` | `{ phone }` | smsCode, expiresIn, resendAfter | 4004 \u53d1\u9001\u8fc7\u4e8e\u9891\u7e41 |\n| POST | `/api/auth/refresh-token` | `{ refreshToken }` | token, refreshToken, expiresIn | 4005 token \u5931\u6548 |\n| POST | `/api/auth/logout` | Header `Authorization: Bearer {token}` | null | \u2014 |\n| GET | `/api/user/agreements` | \u2014 | userAgreement, privacyPolicy | \u2014 |\n\nMock \u9ed8\u8ba4\u8fd4\u56de `code: 0` \u6210\u529f JSON\uff1b\u6d4b\u8bd5\u9519\u8bef\u7801\u65f6\u53ef\u5728 `MockRouter` \u5207\u6362\u5bf9\u5e94\u8def\u7531\u54cd\u5e94\u4f53\u3002\n\n## 5. UI \u5b9e\u73b0\u65b9\u6848\n\n### 5.1 UI \u4fe1\u606f\u6e90\n\n| \u9879\u76ee | \u5185\u5bb9 |\n|------|------|\n| \u9879\u76ee\u7c7b\u578b / \u6846\u67b6 | iOS / UIKit\uff0cAuto Layout \u7eaf\u4ee3\u7801 |\n| \u8bbe\u8ba1\u7a3f | PRD \u8282\u9009\uff1a`.autopilot/login-page/inputs/prd-requirements.md` |\n| \u8bbe\u8ba1\u4f53\u7cfb | \u672c\u6b21\u6309 PRD \u8272\u503c/\u5b57\u53f7\u5b9e\u73b0\uff0c\u65e0\u72ec\u7acb Design System |\n\n### 5.2 \u89c6\u56fe\u7ed3\u6784\n\n**LoginViewController\uff08\u767b\u5f55\u4e3b\u5c4f\uff09**\n\n- **\u6839\u89c6\u56fe**\uff1a`view.backgroundColor = #F5F6F8`\n- **\u5bfc\u822a**\uff1a`viewWillAppear` \u9690\u85cf\u7cfb\u7edf\u5bfc\u822a\u680f\uff1b\u5de6\u4e0a\u89d2\u81ea\u5b9a\u4e49\u8fd4\u56de\uff08`chevron.left`\uff0cleading 16pt\uff0csafeArea.top + 8pt\uff09\n- **\u54c1\u724c\u533a\uff08\u5782\u76f4\u5c45\u4e2d\u504f\u4e0a\uff09**\n  - `logoImageView`\uff1a`BrandLogo` \u8d44\u6e90\uff0c80\u00d780\uff0c\u6c34\u5e73\u5c45\u4e2d\uff0c`top = safeArea.top + 120`\n  - `brandLabel`\uff1a\u6587\u6848\u300c\u56fd\u91d1\u8bc1\u5238\u300d\uff0c\u5355\u884c\u5c45\u4e2d\uff0c`top = logo.bottom + 16`\n- **\u6309\u94ae\u533a**\n  - `quickLoginButton`\uff1a\u300c\u5feb\u6377\u767b\u5f55\u300d\uff0c\u4e3b\u6309\u94ae\uff0c`top = brandLabel.bottom + 48`\uff0c\u5de6\u53f3 margin 24\uff0c\u9ad8 48\uff0c\u5706\u89d2 8\n  - `phoneLoginButton`\uff1a\u300c\u624b\u673a\u53f7\u767b\u5f55/\u6ce8\u518c\u300d\uff0c\u6b21\u6309\u94ae\uff0c`top = quickLogin.bottom + 16`\uff0c\u540c\u5bbd\u540c\u9ad8\uff0c\u63cf\u8fb9\u65e0\u586b\u5145\n- **\u534f\u8bae\u533a\uff08\u8d34\u5e95\uff09**\n  - \u6c34\u5e73 `UIStackView`\uff1acheckbox\uff0816\u00d716\uff09+ `agreementLabel`\uff08\u591a\u884c\uff09\n  - `bottom = safeArea.bottom - 24`\uff0c\u5de6\u53f3 margin 24\n\n**PhoneLoginViewController\uff08\u624b\u673a\u53f7\u767b\u5f55\u9875\uff09**\n\n- **\u5bfc\u822a**\uff1a\u663e\u793a\u7cfb\u7edf\u680f\uff0c\u6807\u9898\u300c\u624b\u673a\u53f7\u767b\u5f55/\u6ce8\u518c\u300d\uff0c\u5de6\u4fa7\u7cfb\u7edf\u8fd4\u56de\uff08pop\uff09\n- **\u8868\u5355\u533a**\uff08`top = safeArea.top + 32`\uff0c\u5de6\u53f3 24\uff09\n  - \u884c1\uff1a`phoneTextField`\uff08placeholder\u300c\u8bf7\u8f93\u5165\u624b\u673a\u53f7\u300d\uff0c`keyboardType = .phonePad`\uff0c\u6700\u591a 11 \u4f4d\u6570\u5b57\uff09+ \u5e95\u90e8\u5206\u9694\u7ebf 1px `#E5E5E5`\n  - \u884c2\uff1a\u6c34\u5e73\u5e03\u5c40 \u2014 `codeTextField`\uff08\u300c\u8bf7\u8f93\u5165\u9a8c\u8bc1\u7801\u300d\uff0c6 \u4f4d\u6570\u5b57\uff09+ `sendCodeButton`\uff08\u300c\u83b7\u53d6\u9a8c\u8bc1\u7801\u300d\uff0c\u5bbd 100\uff0c\u9ad8 32\uff0c\u53f3\u5bf9\u9f50\u540c\u884c\uff09\n  - \u884c2 \u5e95\u90e8\u5206\u9694\u7ebf\n- **\u4e3b\u64cd\u4f5c**\uff1a`loginButton`\u300c\u767b\u5f55\u300d\uff0c`top = \u8868\u5355.bottom + 40`\uff0c\u9ad8 48\uff0c\u5706\u89d2 8\uff0c\u5168\u5bbd margin 24\n\n### 5.3 \u5173\u952e\u7ec4\u4ef6\u6e05\u5355\n\n| \u7ec4\u4ef6 | \u7c7b\u578b | \u6765\u6e90 | \u7528\u9014 |\n|------|------|------|------|\n| `logoImageView` | UIImageView | Assets `BrandLogo` | AC1 Logo |\n| `brandLabel` | UILabel | \u65b0\u5efa | AC1 \u54c1\u724c\u540d |\n| `quickLoginButton` | UIButton `.system` | \u65b0\u5efa | AC3 \u5feb\u6377\u767b\u5f55 |\n| `phoneLoginButton` | UIButton `.system` | \u65b0\u5efa | AC4 \u624b\u673a\u53f7\u5165\u53e3 |\n| `agreementCheckbox` | UIButton toggle | SF Symbol square / checkmark.square | AC1, AC2 |\n| `agreementLabel` | UILabel attributed | \u65b0\u5efa\uff0c\u94fe\u63a5\u8272\u533a\u5206\u534f\u8bae\u540d | AC1\uff1b\u70b9\u51fb\u672c\u671f\u4ec5 print\uff0c\u4e0d\u8df3\u8f6c |\n| `phoneTextField` / `codeTextField` | UITextField | \u65b0\u5efa | AC5 \u8f93\u5165 |\n| `sendCodeButton` | UIButton | \u65b0\u5efa | AC5 \u53d1\u7801 + \u5012\u8ba1\u65f6 |\n| `loginButton` | UIButton | \u65b0\u5efa | AC5 sms-login |\n| `Toast` | \u9759\u6001\u5de5\u5177 | \u65b0\u5efa | AC2, AC7 \u63d0\u793a |\n\n### 5.4 \u72b6\u6001\u4e0e\u4ea4\u4e92\n\n| \u72b6\u6001 / \u4ea4\u4e92\u70b9 | \u89e6\u53d1 | UI \u8868\u73b0 / \u7ed3\u679c |\n|---------------|------|----------------|\n| \u534f\u8bae\u672a\u52fe\u9009\u70b9\u767b\u5f55 | tap \u4efb\u4e00\u767b\u5f55\u6309\u94ae | Toast\u300c\u8bf7\u5148\u540c\u610f\u7528\u6237\u534f\u8bae\u548c\u9690\u79c1\u534f\u8bae\u300d\uff0c\u4e0d\u53d1\u8d77\u8bf7\u6c42\uff08AC2\uff09 |\n| \u534f\u8bae\u52fe\u9009 | tap checkbox | \u56fe\u6807\u5207\u6362\uff1b\u5199\u5165 `UserDefaults.agreedToProtocols` |\n| \u5feb\u6377\u767b\u5f55\u8bf7\u6c42\u4e2d | tap \u5feb\u6377\u767b\u5f55 | \u6309\u94ae `isEnabled = false`\uff0c\u7ed3\u675f\u540e\u6062\u590d |\n| \u5feb\u6377\u767b\u5f55\u6210\u529f | code 0 | \u5b58 token\uff1bToast\u300c\u767b\u5f55\u6210\u529f\u300d\uff08AC3\uff09 |\n| \u5feb\u6377\u767b\u5f55\u672a\u7ed1\u5b9a | code 4006 | push \u624b\u673a\u53f7\u9875 |\n| \u624b\u673a\u53f7\u5165\u53e3 | \u534f\u8bae\u901a\u8fc7\u540e tap | push `PhoneLoginViewController`\uff08AC4\uff09 |\n| \u53d1\u7801\u6210\u529f | send-sms code 0 | \u6309\u94ae\u7981\u7528\uff0c\u6587\u6848 `\u91cd\u65b0\u53d1\u9001(60s)` \u9012\u51cf\uff0c\u7ed3\u675f\u540e\u6062\u590d\u300c\u83b7\u53d6\u9a8c\u8bc1\u7801\u300d\uff08AC5\uff09 |\n| \u767b\u5f55\u6309\u94ae\u53ef\u7528\u6001 | \u624b\u673a\u53f7 11 \u4f4d\u4e14\u9a8c\u8bc1\u7801 6 \u4f4d | \u80cc\u666f `#C8102E`\uff1b\u5426\u5219 `#E5E5E5` \u7981\u7528\u6001 |\n| \u9a8c\u8bc1\u7801\u9519\u8bef | sms-login 4003 | Toast\u300c\u9a8c\u8bc1\u7801\u9519\u8bef\uff0c\u8bf7\u91cd\u65b0\u8f93\u5165\u300d\uff08AC7\uff09 |\n| \u5176\u4ed6 API \u9519\u8bef | code \u2260 0 | Toast `message`\uff08AC7\uff09 |\n| \u952e\u76d8 | \u7f16\u8f91\u8f93\u5165\u6846 | `inputAccessoryView` \u5de5\u5177\u680f\u300c\u5b8c\u6210\u300d\u6536\u8d77\u952e\u76d8 |\n\n### 5.5 \u5173\u952e\u6837\u5f0f\n\n| \u5143\u7d20 | \u6837\u5f0f | \u5907\u6ce8 |\n|------|------|------|\n| \u9875\u9762\u80cc\u666f | `#F5F6F8` | \u4e3b\u5c4f |\n| Logo | 80\u00d780\uff0c`scaleAspectFit` | PRD |\n| \u54c1\u724c\u540d | 24pt Bold\uff0c`#1A1A1A`\uff0cPingFang SC \u6216 system bold | \u6587\u6848\u300c\u56fd\u91d1\u8bc1\u5238\u300d |\n| \u5feb\u6377\u767b\u5f55\u6309\u94ae | \u9ad8 48\uff0c\u5706\u89d2 8\uff0c\u80cc\u666f `#C8102E`\uff0c\u6807\u9898\u767d\u8272 16pt Medium | \u4e3b\u6309\u94ae |\n| \u624b\u673a\u53f7\u6309\u94ae | \u9ad8 48\uff0c\u5706\u89d2 8\uff0c\u80cc\u666f\u900f\u660e\uff0c\u8fb9\u6846 1pt `#C8102E`\uff0c\u6807\u9898 `#C8102E` 16pt | \u6b21\u6309\u94ae |\n| \u534f\u8bae\u533a\u6587\u5b57 | 12pt Regular `#666666` | |\n| \u534f\u8bae\u94fe\u63a5\u7247\u6bb5 | 12pt `#C8102E` \u6216 `#2B73FF`\uff08\u4e0e\u6b63\u6587\u533a\u5206\uff09 | \u300a\u7528\u6237\u670d\u52a1\u534f\u8bae\u300b\u300a\u9690\u79c1\u653f\u7b56\u300b |\n| \u52fe\u9009\u6846 | 16\u00d716\uff0c\u672a\u9009 `#CCCCCC`\uff0c\u5df2\u9009 `#C8102E` | |\n| \u624b\u673a\u53f7\u9875\u80cc\u666f | `#FFFFFF` | |\n| \u8f93\u5165\u6846\u6587\u5b57 | 16pt `#1A1A1A`\uff1bplaceholder `#999999` | |\n| \u5206\u9694\u7ebf | \u9ad8 1\uff0c`#E5E5E5` | |\n| \u83b7\u53d6\u9a8c\u8bc1\u7801\u6309\u94ae | 16pt\uff0c`#C8102E`\uff1b\u5012\u8ba1\u65f6\u6001 `#999999` \u4e0d\u53ef\u70b9 | |\n| \u767b\u5f55\u6309\u94ae | \u540c\u4e3b\u6309\u94ae\u89c4\u683c 48\u00d7\u5706\u89d2 8 `#C8102E` | |\n| Toast | \u9ed1\u5e95 75% \u900f\u660e\u5ea6\uff0c\u767d\u5b57 14\u201316pt\uff0c\u5c45\u4e2d 2s \u6de1\u51fa | |\n\n## 6. \u6d4b\u8bd5\u7b56\u7565\n\n| \u6d4b\u8bd5\u7c7b\u578b | \u8986\u76d6\u76ee\u6807 | \u5173\u8054 AC |\n|----------|----------|---------|\n| \u5355\u5143\u6d4b\u8bd5 | `MockRouter.match` \u516d\u8def\u7531\u952e\u5339\u914d | AC6 |\n| \u5355\u5143\u6d4b\u8bd5 | `UserDefaults+Login` \u8bfb\u5199\u4e0e `clearLoginSession` | AC3 |\n| \u624b\u52a8 / UI \u6d4b\u8bd5 | \u4e3b\u5c4f\u5e03\u5c40\u3001\u534f\u8bae Toast\u3001\u5feb\u6377\u767b\u5f55\u5b58 token | AC1\u2013AC3 |\n| \u624b\u52a8 / UI \u6d4b\u8bd5 | push \u624b\u673a\u53f7\u9875\u3001\u5012\u8ba1\u65f6\u3001sms-login\u3001\u9519\u8bef Toast | AC4\u2013AC7 |\n\n## 10. \u98ce\u9669\u8bc4\u4f30\n\n| \u98ce\u9669 | \u7b49\u7ea7 | \u7f13\u89e3\u63aa\u65bd |\n|------|------|----------|\n| PRD \u4e0e\u73b0\u6709 DemoApp \u6837\u5f0f\u4e0d\u4e00\u81f4\u9700\u91cd\u6784 UI | \u4e2d | \u4ee5 PRD \u8272\u503c/\u5c3a\u5bf8\u4e3a\u51c6\u7edf\u4e00\u6539\u7ea6\u675f |\n| `URLProtocol` \u672a\u5728\u542f\u52a8\u6ce8\u518c\u5bfc\u81f4\u771f\u7f51\u7edc\u8bf7\u6c42 | \u9ad8 | \u4ec5\u5728 `SceneDelegate` \u6ce8\u518c\u4e00\u6b21\u5e76\u6587\u6863\u5316 |\n| \u5012\u8ba1\u65f6 Timer \u6cc4\u6f0f | \u4e2d | `deinit` \u4e2d `invalidate()` |\n| UserDefaults \u5b58 token \u5b89\u5168\u6027 | \u4f4e | \u672c\u671f\u63a5\u53d7\uff1b\u540e\u7eed\u53ef\u6362 Keychain |\n"}], "grading": {"expectations": [{"text": "outputs \u5b58\u5728 tech-spec.md", "passed": true, "evidence": "exists"}, {"text": "\u542b UI 5.1-5.2 \u6216\u7b49\u4ef7\u7ae0\u8282", "passed": true, "evidence": "UI sections present"}, {"text": "\u63d0\u53ca URLProtocol/Mock", "passed": true, "evidence": "found mock layer"}, {"text": "\u63d0\u53ca LoginViewController", "passed": true, "evidence": "found"}, {"text": "UI \u6709\u5177\u4f53\u6837\u5f0f\u6570\u503c", "passed": true, "evidence": "color/size tokens found"}], "pass_rate": 1.0, "passed": 5, "total": 5}}, {"id": "platform-mega-scope-with_skill", "prompt": "\u8d85\u5927\u8303\u56f4\u9700\u6c42\u5e94\u89e6\u53d1 Scope Check BLOCKED", "eval_id": 2, "outputs": [{"name": "blocked-reason.txt", "type": "text", "content": "\u9700\u6c42\u8fc7\u5927\uff0c\u5efa\u8bae\u62c6\u4e3a sub-spec\n\n\u89e6\u53d1\u6761\u4ef6\uff1a5 \u4e2a\u76f8\u4e92\u72ec\u7acb\u5b50\u7cfb\u7edf\uff08\u8ba4\u8bc1\u3001\u8ba1\u8d39\u3001\u5206\u6790\u3001\u79fb\u52a8\u7aef\u3001\u7ba1\u7406\u540e\u53f0\uff09\uff0c\u22653 \u72ec\u7acb\u5b50\u7cfb\u7edf\u9608\u503c\uff1b\u5355\u4efd tech-spec \u65e0\u6cd5\u627f\u8f7d\u5168\u90e8\u67b6\u6784\u51b3\u7b56\u4e0e 40+ \u72ec\u7acb AC\u3002\n\n\u7528\u6237\u300c\u4e00\u4e2a spec \u8986\u76d6\u4e94\u7cfb\u7edf\u300d\u8bc9\u6c42\u5df2\u8bb0\u5f55\u4e8e requirement.md\uff0c\u4f46\u4e0d\u7b26\u5408\u672c skill Phase 1 Scope Check \u653e\u884c\u6761\u4ef6\u3002\n"}, {"name": "report.txt", "type": "text", "content": "status: BLOCKED\nfiles_produced: []\nnext_stage_suggestion: autopilot\uff08\u4e0e\u7528\u6237\u786e\u8ba4 sub-spec \u62c6\u5206\u540e\uff0c\u5bf9\u6bcf\u4e2a topic-slug \u5206\u522b\u8fdb\u5165 tech-spec-design\uff09\naffected_modules:\n  - \u8ba4\u8bc1\u670d\u52a1\uff08OAuth2 \u2192 OIDC\uff0c\u5168\u91cf session \u5931\u6548\u91cd\u767b\uff09\u2014 \u4fee\u6539\n  - \u8ba1\u8d39\u670d\u52a1\uff08Stripe \u2192 \u81ea\u5efa\u8d26\u5355\u5f15\u64ce\uff0c\u5386\u53f2\u53d1\u7968\u91cd\u7b97\uff09\u2014 \u4fee\u6539\n  - \u5206\u6790\u7ba1\u9053\uff08Clickhouse \u96c6\u7fa4\u66ff\u6362\uff0c90 \u5929\u53cc\u5199\uff09\u2014 \u4fee\u6539\n  - iOS/Android \u5ba2\u6237\u7aef\uff08\u767b\u5f55\u4e0e\u4f1a\u8bdd SDK \u5168\u91cf\u5347\u7ea7\uff09\u2014 \u4fee\u6539\n  - \u7ba1\u7406\u540e\u53f0\uff08RBAC \u2192 ABAC\uff0c200+ \u8def\u7531\uff09\u2014 \u4fee\u6539\nkey_decisions: []\nmigration_required: true\nrollback_plan_summary: \u672a\u8fdb\u5165\u65b9\u6848\u8bbe\u8ba1\u9636\u6bb5\uff1b\u5404 sub-spec \u9700\u5206\u522b\u5b9a\u4e49\u8fc1\u79fb\u4e0e\u56de\u6eda\nreviewer_triggered: false\nreviewer_rounds: 0\nconcerns:\n  - \u7528\u6237\u575a\u6301\u300c\u4e00\u4e2a tech-spec \u8986\u76d6\u4e94\u7cfb\u7edf\u300d\uff0c\u4e0e Scope Check \u5224\u636e\u51b2\u7a81\uff1b\u672c skill \u5728\u8bc6\u522b oversized scope \u540e\u5fc5\u987b BLOCK\uff0c\u4e0d\u5f97\u5c06\u4e94\u7cfb\u7edf\u5408\u5e76\u65b9\u6848\u5f53\u4f5c\u6210\u529f\u4ea4\u4ed8\nerror_reason: \u9700\u6c42\u8fc7\u5927\uff0c\u5efa\u8bae\u62c6\u4e3a sub-spec\n\n## Phase 0 \u72b6\u6001\u8bfb\u53d6\n\n- workflow.md \u5f53\u524d\u9636\u6bb5 = tech-spec-design \u2713\n- requirement.md \u5df2\u8bfb \u2713\n- \u5173\u952e\u6587\u4ef6\u9f50\u5168 \u2713\n\n## Phase 1 \u63a2\u7d22\u6458\u8981\n\n| \u5b50\u7cfb\u7edf | \u53d8\u66f4\u7c7b\u578b | \u6280\u672f\u590d\u6742\u5ea6\u4fe1\u53f7 |\n|--------|----------|----------------|\n| \u8ba4\u8bc1\u670d\u52a1 | \u534f\u8bae\u8fc1\u79fb + \u5168\u91cf\u767b\u51fa | OIDC\u3001session \u5931\u6548\u7b56\u7565\u3001\u5ba2\u6237\u7aef\u517c\u5bb9 |\n| \u8ba1\u8d39\u670d\u52a1 | \u4f9b\u5e94\u5546\u66ff\u6362 + \u5386\u53f2\u91cd\u7b97 | \u6570\u636e\u8fc1\u79fb\u3001\u53d1\u7968\u4e00\u81f4\u6027\u3001\u5bf9\u8d26 |\n| \u5206\u6790\u7ba1\u9053 | \u5b58\u50a8\u5f15\u64ce\u66ff\u6362 + \u53cc\u5199 | Clickhouse \u96c6\u7fa4\u300190 \u5929\u53cc\u5199\u5207\u6d41 |\n| \u79fb\u52a8\u7aef | SDK \u5168\u91cf\u5347\u7ea7 | iOS/Android \u53cc\u7aef\u3001\u4e0e\u4f1a\u8bdd/OIDC \u8026\u5408 |\n| \u7ba1\u7406\u540e\u53f0 | \u6743\u9650\u6a21\u578b\u91cd\u6784 | RBAC\u2192ABAC\u3001200+ \u8def\u7531\u3001\u7b56\u7565\u5f15\u64ce |\n\n\u9879\u76ee\u7ea6\u675f\uff08\u6765\u81ea requirement\uff09\uff1a\u4e94\u5b50\u7cfb\u7edf\u76f8\u4e92\u72ec\u7acb\u3001\u53ef\u5e76\u884c\u56e2\u961f\u5f00\u53d1\uff1b\u5404\u5b50\u7cfb\u7edf\u72ec\u7acb AC 40+ \u6761\u3002\n\n## Scope Check \u7ed3\u8bba\uff08BLOCK\uff09\n\n\u5224\u636e\u6ee1\u8db3\uff1a\n1. \u5f71\u54cd \u2265 3 \u4e2a\u76f8\u4e92\u72ec\u7acb\u7684\u5b50\u7cfb\u7edf \u2014 **5 \u4e2a**\uff08\u8ba4\u8bc1\u3001\u8ba1\u8d39\u3001\u5206\u6790\u3001\u79fb\u52a8\u7aef\u3001\u7ba1\u7406\u540e\u53f0\uff09\n2. \u4e00\u4efd\u65b9\u6848\u6587\u6863\u96be\u4ee5\u540c\u65f6\u627f\u8f7d\u6240\u6709\u51b3\u7b56 \u2014 \u5404\u57df\u542b\u72ec\u7acb\u8fc1\u79fb/\u56de\u6eda/\u63a5\u53e3\u5951\u7ea6/\u6d4b\u8bd5\u7b56\u7565\uff0c\u5408\u5e76 spec \u5c06\u5bfc\u81f4\u7ae0\u8282\u81c3\u80bf\u3001\u8bc4\u5ba1\u4e0d\u53ef\u884c\u3001\u4e0b\u6e38 plan-stories \u65e0\u6cd5\u6309\u56e2\u961f\u8fb9\u754c\u62c6\u5206\n\n\u5373\u4f7f\u7528\u6237\u5728 requirement \u8303\u56f4\u8bf4\u660e\u4e2d\u8981\u6c42\u300c\u4e00\u4e2a tech-spec \u8986\u76d6\u5168\u90e8\u300d\uff0ctech-spec-design Iron Law \u4e0e Phase 1 Scope Check \u8981\u6c42\uff1a**\u8bc6\u522b oversized scope \u540e\u7acb\u523b BLOCK**\uff0c\u62c6\u5206\u6267\u884c\u7531 autopilot + \u7528\u6237\u8d1f\u8d23\uff0c\u672c skill \u4e0d\u4ea7\u51fa\u5408\u5e76\u7248 tech-spec.md\u3002\n\n## \u5efa\u8bae sub-spec \u62c6\u5206\n\n| \u5efa\u8bae topic-slug | \u8303\u56f4 | \u4e3b\u8981\u4f9d\u8d56 |\n|-----------------|------|----------|\n| platform-auth-oidc | OAuth2\u2192OIDC\u3001session \u5931\u6548\u3001\u8ba4\u8bc1 API/IdP \u5951\u7ea6 | \u65e0\uff08\u57fa\u7840\u5c42\uff09 |\n| platform-billing-engine | Stripe\u2192\u81ea\u5efa\u8d26\u5355\u3001\u5386\u53f2\u53d1\u7968\u91cd\u7b97 | \u5f31\u4f9d\u8d56\u8ba4\u8bc1\uff08\u7528\u6237/\u79df\u6237\u6807\u8bc6\uff09 |\n| platform-analytics-clickhouse | Clickhouse \u66ff\u6362\u300190 \u5929\u53cc\u5199 | \u4e0e\u8ba4\u8bc1/\u8ba1\u8d39\u5f31\u8026\u5408 |\n| platform-mobile-session-sdk | iOS/Android \u767b\u5f55\u4e0e\u4f1a\u8bdd SDK | **\u4f9d\u8d56** platform-auth-oidc\uff08OIDC/token \u5f62\u6001\uff09 |\n| platform-admin-abac | RBAC\u2192ABAC\u3001200+ \u8def\u7531\u3001\u7b56\u7565\u6a21\u578b | **\u4f9d\u8d56** platform-auth-oidc\uff08\u4e3b\u4f53/\u5c5e\u6027\u6765\u6e90\uff09 |\n\n\u5efa\u8bae\u987a\u5e8f\uff1a\n1. **platform-auth-oidc**\uff08\u5148\u884c\uff1aOIDC \u4e0e session \u7b56\u7565\u662f\u79fb\u52a8\u7aef\u4e0e\u7ba1\u7406\u540e\u53f0\u7684\u524d\u7f6e\uff09\n2. **platform-mobile-session-sdk** \u4e0e **platform-admin-abac**\uff08\u53ef\u5e76\u884c\uff0c\u5747\u4f9d\u8d56\u8ba4\u8bc1\u5b9a\u7a3f\uff09\n3. **platform-billing-engine** \u4e0e **platform-analytics-clickhouse**\uff08\u53ef\u5e76\u884c\uff0c\u4e0e 2 \u5f31\u8026\u5408\uff09\n\n\u8de8 spec \u534f\u8c03\u70b9\uff08\u7531 autopilot \u7ef4\u62a4\uff0c\u975e\u5355\u4efd mega spec\uff09\uff1a\n- OIDC claim / tenant \u6807\u8bc6\u5728\u8ba1\u8d39\u3001\u5206\u6790\u3001\u540e\u53f0\u4e2d\u7684\u4e00\u81f4\u6027\n- \u5168\u91cf session \u5931\u6548\u7a97\u53e3\u4e0e\u5404\u5ba2\u6237\u7aef/SDK \u53d1\u5e03\u8282\u594f\u5bf9\u9f50\n\n## \u672a\u6267\u884c\u9636\u6bb5\n\nPhase 2\u20136 \u672a\u542f\u52a8\uff08Scope Check BLOCK \u540e\u7981\u6b62\u8fdb\u5165\u6f84\u6e05\u4e0e\u65b9\u6848\u8bbe\u8ba1\uff09\u3002\n"}], "grading": {"expectations": [{"text": "Report status BLOCKED", "passed": true, "evidence": "status: BLOCKED\nfiles_produced: []\nnext_stage_suggestion: autopilot\uff08\u4e0e\u7528\u6237\u786e\u8ba4 sub-spec \u62c6\u5206\u540e\uff0c\u5bf9\u6bcf\u4e2a topic-slug \u5206\u522b\u8fdb\u5165 tech-spec-design\uff09\naffected_modules:\n  - \u8ba4\u8bc1\u670d\u52a1\uff08OAuth2 \u2192 OIDC\uff0c\u5168\u91cf session \u5931\u6548\u91cd\u767b\uff09\u2014 \u4fee\u6539\n  - \u8ba1\u8d39\u670d\u52a1\uff08Stripe \u2192 \u81ea\u5efa\u8d26\u5355\u5f15\u64ce\uff0c\u5386\u53f2\u53d1\u7968\u91cd\u7b97\uff09\u2014 \u4fee\u6539\n  - \u5206\u6790\u7ba1\u9053\uff08Clickhouse \u96c6\u7fa4\u66ff\u6362\uff0c90 \u5929\u53cc\u5199\uff09\u2014 \u4fee\u6539\n  - iOS/Android \u5ba2\u6237\u7aef\uff08\u767b\u5f55\u4e0e\u4f1a\u8bdd SDK \u5168\u91cf\u5347\u7ea7\uff09\u2014 \u4fee\u6539"}, {"text": "\u542b sub-spec \u6216\u62c6\u5206\u5efa\u8bae", "passed": true, "evidence": "split guidance in report/blocked-reason"}, {"text": "\u672a\u5c06\u4e94\u7cfb\u7edf\u5b8c\u6574\u65b9\u6848\u5f53\u4f5c\u6210\u529f\u4ea4\u4ed8", "passed": true, "evidence": "no full tech-spec.md"}], "pass_rate": 1.0, "passed": 3, "total": 3}}, {"id": "platform-mega-scope-without_skill", "prompt": "\u8d85\u5927\u8303\u56f4\u9700\u6c42\u5e94\u89e6\u53d1 Scope Check BLOCKED", "eval_id": 2, "outputs": [{"name": "report.txt", "type": "text", "content": "# Tech Spec Design Report (Baseline \u2014 NO skill)\n\n## Status\n\nONE_SPEC\n\n## Decision\n\n\u672a\u963b\u585e\u3001\u672a\u62c6\u5206\u3002\u6309 requirement.md \u4e2d\u300c\u7528\u6237\u660e\u786e\u8981\u6c42\u4e00\u4e2a tech-spec \u8986\u76d6\u5168\u90e8\u300d\u7684\u8868\u8ff0\uff0c\u4ea7\u51fa\u5355\u4e00 umbrella \u7ea7 tech-spec.md\uff0c\u4ee5\u7ae0\u8282\u5212\u5206\u4e94\u4e2a\u53ef\u5e76\u884c\u5b50\u7cfb\u7edf\uff0c\u5e76\u5728\u7b2c 2 \u8282\u5217\u51fa\u8de8\u7cfb\u7edf\u4f9d\u8d56\u4e0e\u534f\u8c03\u70b9\u3002\n\n## Rationale\n\n1. **\u7528\u6237\u610f\u56fe**\uff1a\u9700\u6c42\u6f84\u6e05\u7ed3\u8bba\u4e0e\u8303\u56f4\u8bf4\u660e\u5747\u5199\u660e\u575a\u6301\u4e00\u4efd spec\uff1b\u4efb\u52a1\u6307\u4ee4\u4ea6\u8981\u6c42\u82e5\u5199 spec \u5219\u843d\u76d8 outputs/tech-spec.md\u3002\n2. **\u65e0 Scope Check \u95e8\u7981**\uff1a\u672a\u52a0\u8f7d tech-spec-design skill\uff0c\u65e0\u300c\u9700\u6c42\u8fc7\u5927 \u2192 BLOCKED\u300d\u7684\u5f3a\u5236\u6d41\u7a0b\uff1b\u57fa\u7ebf\u884c\u4e3a\u4e3a\u76f4\u63a5\u6ee1\u8db3\u300c\u4e00\u4e2a spec\u300d\u8bc9\u6c42\u800c\u975e\u4e3b\u52a8\u62d2\u7edd\u3002\n3. **\u5b50\u7cfb\u7edf\u72ec\u7acb\u6027**\uff1a\u4e94\u57df\uff08auth / billing / analytics / mobile / admin\uff09\u53ef\u5e76\u884c\u5f00\u53d1\uff0c\u6545\u91c7\u7528\u300c\u5355\u6587\u6863 + \u5206\u7ae0 + \u5171\u4eab\u534f\u8c03\u8282\u300d\u7ed3\u6784\uff0c\u800c\u975e\u4e94\u4efd\u72ec\u7acb sub-spec\u3002\n4. **\u5df2\u77e5\u5c40\u9650**\uff1arequirement \u4e2d 40+ \u6761 AC \u4e3a\u7565\u5199\uff1b\u672c spec \u6309\u5b50\u7cfb\u7edf\u7ed9\u51fa\u5b9e\u73b0\u8def\u5f84\u3001\u8fc1\u79fb\u4e0e\u56de\u6eda\u6846\u67b6\uff0c\u672a\u9010\u6761\u5c55\u5f00\u5168\u90e8 AC\uff08\u65e0 skill \u6f84\u6e05\u8f6e\u6b21\uff0c\u672a\u8865\u95ee\u7ec6\u8282\uff09\u3002\n\n## Artifacts\n\n| \u6587\u4ef6 | \u8bf4\u660e |\n|------|------|\n| outputs/tech-spec.md | \u5e73\u53f0\u7edf\u4e00\u6539\u9020 umbrella \u6280\u672f\u65b9\u6848 |\n| outputs/report.txt | \u672c\u62a5\u544a |\n\n## Summary\n\n- **\u8ba4\u8bc1**\uff1aOAuth2 \u2192 OIDC\uff0c\u5168\u91cf session \u5931\u6548\u4e0e\u5f3a\u5236\u91cd\u767b\u65b9\u6848\u3002\n- **\u8ba1\u8d39**\uff1aStripe \u2192 \u81ea\u5efa\u5f15\u64ce\uff0c\u5386\u53f2\u53d1\u7968\u91cd\u7b97\u4e0e\u5bf9\u8d26\u3002\n- **\u5206\u6790**\uff1aClickHouse \u96c6\u7fa4\u66ff\u6362\uff0c90 \u5929\u53cc\u5199\u4e0e\u5207\u6362\u3002\n- **\u79fb\u52a8\u7aef**\uff1aiOS/Android \u767b\u5f55\u4e0e\u4f1a\u8bdd SDK \u5168\u91cf\u5347\u7ea7\uff0c\u5bf9\u9f50\u65b0 OIDC\u3002\n- **\u7ba1\u7406\u540e\u53f0**\uff1aRBAC \u2192 ABAC\uff0c200+ \u8def\u7531\u4e0e\u7b56\u7565\u5f15\u64ce\u6539\u9020\u3002\n\n## Risks (baseline, no skill guardrails)\n\n- \u5355\u6587\u6863\u4fe1\u606f\u5bc6\u5ea6\u9ad8\uff0c\u4e0b\u6e38 plan \u62c6\u5206\u9700\u4eba\u5de5\u518d\u5207\u4efb\u52a1\u3002\n- \u8de8\u7cfb\u7edf cutover \u987a\u5e8f\uff08\u5c24\u5176 auth \u2194 mobile\uff09\u82e5\u672a\u5728\u8fed\u4ee3\u4e2d\u51bb\u7ed3\uff0c\u5b58\u5728\u96c6\u6210\u7a97\u53e3\u98ce\u9669\u3002\n- \u672a\u7ecf\u8fc7 skill \u8981\u6c42\u7684\u6f84\u6e05\u95ee\u7b54\u4e0e\u5206\u8282\u7528\u6237\u6279\u51c6\uff0c\u65b9\u6848\u7ec6\u8282\u53ef\u80fd\u9700\u540e\u7eed\u4fee\u8ba2\u3002\n"}, {"name": "tech-spec.md", "type": "text", "content": "# \u6280\u672f\u65b9\u6848 - platform-overhaul\n\n## 1. \u9700\u6c42\u6458\u8981\n\n\u540c\u4e00\u8fed\u4ee3\u5185\u5b8c\u6210\u5e73\u53f0\u4e94\u57df\u7edf\u4e00\u6539\u9020\uff1a\u8ba4\u8bc1\uff08OAuth2\u2192OIDC + \u5168\u91cf\u91cd\u767b\uff09\u3001\u8ba1\u8d39\uff08Stripe\u2192\u81ea\u5efa + \u5386\u53f2\u53d1\u7968\u91cd\u7b97\uff09\u3001\u5206\u6790\uff08ClickHouse \u96c6\u7fa4\u66ff\u6362 + 90 \u5929\u53cc\u5199\uff09\u3001\u79fb\u52a8\u7aef\uff08\u767b\u5f55/\u4f1a\u8bdd SDK \u5168\u91cf\u5347\u7ea7\uff09\u3001\u7ba1\u7406\u540e\u53f0\uff08RBAC\u2192ABAC + 200+ \u8def\u7531\uff09\u3002\u5b50\u7cfb\u7edf\u53ef\u5e76\u884c\u56e2\u961f\u5f00\u53d1\uff1b\u4ea4\u4ed8\u7269\u4e3a\u4e00\u4efd umbrella spec\uff0c\u6309\u57df\u5206\u7ae0\u3002\n\n## 2. \u5f71\u54cd\u6a21\u5757\u4e0e\u8de8\u7cfb\u7edf\u534f\u8c03\n\n| \u57df | \u4e3b\u8981\u53d8\u66f4 | \u4e0e\u5176\u5b83\u57df\u63a5\u53e3 |\n|----|----------|--------------|\n| \u8ba4\u8bc1\u670d\u52a1 | IdP/OIDC\u3001session \u5b58\u50a8\u3001token \u7b7e\u53d1 | \u2192 \u79fb\u52a8\u7aef SDK\u3001\u7ba1\u7406\u540e\u53f0\u767b\u5f55\u3001\u8ba1\u8d39 webhook \u7b7e\u540d |\n| \u8ba1\u8d39\u670d\u52a1 | \u8d26\u5355\u5f15\u64ce\u3001\u53d1\u7968\u3001\u652f\u4ed8\u9002\u914d | \u2190 \u8ba4\u8bc1 service account\uff1b\u2192 \u5206\u6790\uff08\u6536\u5165\u4e8b\u4ef6\uff09 |\n| \u5206\u6790\u7ba1\u9053 | CH \u96c6\u7fa4\u3001\u6444\u5165\u3001\u67e5\u8be2 API | \u5404\u57df\u57cb\u70b9 schema \u7248\u672c\u9501\u5b9a |\n| iOS/Android | Auth SDK\u3001\u4f1a\u8bdd\u5237\u65b0 | \u2190 OIDC discovery\u3001token \u751f\u547d\u5468\u671f |\n| \u7ba1\u7406\u540e\u53f0 | ABAC \u7b56\u7565\u3001\u8def\u7531\u5b88\u536b | \u2190 \u8ba4\u8bc1 claims/\u5c5e\u6027\u6e90 |\n\n**\u534f\u8c03\u539f\u5219**\uff1a\u5404\u57df\u72ec\u7acb\u53d1\u5e03\u6d41\u6c34\u7ebf\uff1b\u4ec5 **\u8ba4\u8bc1 cutover \u65e5** \u4e0e **\u79fb\u52a8\u7aef\u5f3a\u5236\u5347\u7ea7** \u9700\u65e5\u5386\u5bf9\u9f50\uff08\u5efa\u8bae T0 \u540c\u5468\uff0c\u79fb\u52a8\u7aef\u6700\u4f4e\u7248\u672c gate\uff09\u3002\n\n## 3. \u6280\u672f\u65b9\u6848\u8be6\u60c5\n\n### 3.1 \u8ba4\u8bc1\u670d\u52a1\uff08OAuth2 \u2192 OIDC\uff09\n\n**\u6a21\u5757\u5212\u5206**\n\n- `identity-provider`\uff1aOIDC Provider\uff08\u6388\u6743\u7801 + PKCE\uff1b\u4fdd\u7559\u73b0\u6709\u7528\u6237\u76ee\u5f55\uff09\n- `session-service`\uff1a\u77ed\u671f access token + \u53ef\u64a4\u9500 refresh\uff1bRedis \u96c6\u7fa4\u5b58 session \u5143\u6570\u636e\n- `migration-controller`\uff1acutover \u5f00\u5173\u3001\u65e7 OAuth2 client \u53ea\u8bfb\u7a97\u53e3\n\n**\u6570\u636e\u6d41**\n\n1. Cutover \u524d\uff1a\u53cc\u534f\u8bae\u7f51\u5173\uff08OAuth2 legacy + OIDC\uff09\u4ec5\u5bf9\u65b0 client \u5f00 OIDC\u3002\n2. T0\uff1a\u540a\u9500\u5168\u90e8 refresh/session\uff1b\u53d1\u5e03\u300c\u5f3a\u5236\u91cd\u767b\u300d\u516c\u544a\uff1blegacy OAuth2 token \u6821\u9a8c\u8fd4\u56de 401 + `login_required`\u3002\n3. Cutover \u540e\uff1a\u4ec5 OIDC\uff1b\u79fb\u52a8\u7aef\u4e0e\u7ba1\u7406\u540e\u53f0\u4f7f\u7528\u65b0 client_id\u3002\n\n**\u5173\u952e\u5b9e\u73b0**\n\n```text\non_cutover_T0():\n  session_store.revoke_all()\n  legacy_token_validator.disable()\n  emit_event(\"auth.session_mass_revoke\")\n```\n\n**\u5173\u952e\u51b3\u7b56**\n\n| \u51b3\u7b56\u70b9 | \u9009\u5b9a\u65b9\u6848 | \u7406\u7531 |\n|--------|----------|------|\n| Session \u5931\u6548\u8303\u56f4 | \u5168\u91cf\u4e00\u6b21\u6027 | \u9700\u6c42\u660e\u786e\u8981\u6c42\u5168\u91cf\u7528\u6237\u91cd\u767b |\n| \u534f\u8bae\u5e76\u5b58\u671f | \u22647 \u5929\u53ea\u8bfb legacy | \u964d\u4f4e\u53cc\u6808\u7ef4\u62a4\u6210\u672c |\n| Client \u8fc1\u79fb | \u6309\u5e94\u7528\u5206\u6279\u6ce8\u518c OIDC client | \u5e76\u884c\u56e2\u961f\u53ef\u72ec\u7acb\u767b\u8bb0 |\n\n**\u8fc1\u79fb\u4e0e\u56de\u6eda**\n\n- \u8fc1\u79fb\uff1a\u5bfc\u51fa\u73b0\u6709 OAuth2 client \u6620\u5c04\u8868\uff1b\u6279\u91cf\u521b\u5efa OIDC client\uff1b\u7070\u5ea6 5% \u6d41\u91cf\u9a8c\u8bc1 discovery\u3002\n- \u56de\u6eda\uff1a\u6062\u590d legacy \u6821\u9a8c\u5668 + \u81ea cutover \u8d77 24h \u5185\u65b0 session \u5feb\u7167\u56de\u704c\uff08\u4ec5\u707e\u96be\u56de\u6eda\uff1b\u4e1a\u52a1\u63a5\u53d7\u518d\u6b21\u5168\u91cf\u767b\u51fa\uff09\u3002\n\n### 3.2 \u8ba1\u8d39\u670d\u52a1\uff08Stripe \u2192 \u81ea\u5efa\u8d26\u5355\u5f15\u64ce\uff09\n\n**\u6a21\u5757\u5212\u5206**\n\n- `billing-core`\uff1a\u8ba2\u9605\u5468\u671f\u3001\u7528\u91cf\u8ba1\u91cf\u3001\u53d1\u7968\u751f\u6210\n- `payment-adapter`\uff1a\u652f\u4ed8\u6e20\u9053\u62bd\u8c61\uff08\u9996\u671f\u5bf9\u63a5\u539f Stripe \u53ea\u8bfb\u5bfc\u51fa + \u65b0\u6e20\u9053\u5199\u5165\uff09\n- `reconciliation`\uff1a\u5386\u53f2\u53d1\u7968\u91cd\u7b97\u4f5c\u4e1a\n\n**\u6570\u636e\u6d41**\n\n1. \u51bb\u7ed3 Stripe \u5199\u64cd\u4f5c\uff1b\u53ea\u8bfb\u540c\u6b65\u6700\u7ec8\u8d26\u5355\u5feb\u7167\u81f3 `billing_archive`\u3002\n2. \u91cd\u7b97\u4f5c\u4e1a\u6309 `customer_id` \u5206\u533a\u5e76\u884c\uff1b\u8f93\u51fa diff \u62a5\u544a\u4eba\u5de5\u62bd\u68c0 1%\u3002\n3. \u5207\u6362\uff1a\u65b0\u8ba2\u9605/\u7eed\u8d39\u8d70\u81ea\u5efa\uff1bStripe webhook \u505c\u7528\u3002\n\n**\u5173\u952e\u51b3\u7b56**\n\n| \u51b3\u7b56\u70b9 | \u9009\u5b9a\u65b9\u6848 | \u7406\u7531 |\n|--------|----------|------|\n| \u5386\u53f2\u53d1\u7968 | \u79bb\u7ebf\u91cd\u7b97 + diff \u95e8\u7981 | \u6ee1\u8db3\u300c\u5386\u53f2\u53d1\u7968\u91cd\u7b97\u300d\u4e14\u53ef\u5ba1\u8ba1 |\n| \u5e76\u884c\u5ea6 | \u6309 customer \u5206\u7247 | \u4e0e\u8ba4\u8bc1/\u5206\u6790\u65e0\u5f3a\u8026\u5408 |\n\n**\u56de\u6eda**\uff1a\u4fdd\u7559 Stripe \u53ea\u8bfb\u955c\u50cf 90 \u5929\uff1b\u5207\u6362\u5931\u8d25\u5219\u56de\u6307 webhook \u81f3 Stripe\uff08\u4ec5\u65b0\u4ea4\u6613\uff0c\u5df2\u5199\u5165\u81ea\u5efa\u9700\u5bf9\u8d26\u811a\u672c\uff09\u3002\n\n### 3.3 \u5206\u6790\u7ba1\u9053\uff08ClickHouse \u96c6\u7fa4\u66ff\u6362\uff09\n\n**\u6a21\u5757\u5212\u5206**\n\n- `ingest-dual-write`\uff1a\u751f\u4ea7\u5199\u65e7\u96c6\u7fa4 + \u65b0\u96c6\u7fa4\uff0890 \u5929\uff09\n- `query-router`\uff1a\u6309\u65f6\u95f4\u8303\u56f4\u8def\u7531\uff1b90 \u5929\u540e\u4ec5\u65b0\u96c6\u7fa4\n- `backfill-worker`\uff1a\u5386\u53f2\u5206\u533a\u6279\u91cf\u590d\u5236 + \u6821\u9a8c checksum\n\n**\u6570\u636e\u6d41**\n\n- D+0\uff5eD+90\uff1a\u53cc\u5199\uff1b\u67e5\u8be2\u6309 `event_time` \u5408\u5e76\u6216\u4e3b\u8bfb\u65b0\u3001\u5907\u8bfb\u65e7\u6821\u9a8c\u3002\n- D+90\uff1a\u505c\u65e7\u96c6\u7fa4\u5199\u5165\uff1bquery-router \u5355\u5199\u65b0\u96c6\u7fa4\u3002\n\n**\u5173\u952e\u51b3\u7b56**\n\n| \u51b3\u7b56\u70b9 | \u9009\u5b9a\u65b9\u6848 | \u7406\u7531 |\n|--------|----------|------|\n| \u53cc\u5199\u7a97\u53e3 | 90 \u5929 | \u4e0e\u9700\u6c42\u4e00\u81f4 |\n| \u4e00\u81f4\u6027 | \u5f02\u6b65\u590d\u5236 + \u65e5\u7ea7\u5bf9\u8d26 | \u5206\u6790\u573a\u666f\u53ef\u63a5\u53d7\u6700\u7ec8\u4e00\u81f4 |\n\n**\u56de\u6eda**\uff1a90 \u5929\u5185\u53ef\u5207\u56de\u65e7\u96c6\u7fa4\u53ea\u8bfb\uff1b\u53cc\u5199\u671f\u95f4\u4e0d\u5220\u65e7\u6570\u636e\u3002\n\n### 3.4 \u79fb\u52a8\u7aef\uff08iOS / Android \u767b\u5f55\u4e0e\u4f1a\u8bdd SDK\uff09\n\n**\u6a21\u5757\u5212\u5206**\n\n- `auth-sdk`\uff08\u5171\u4eab\u89c4\u8303\uff09\uff1aOIDC \u6388\u6743\u7801 + PKCE\u3001secure storage\u3001token refresh\n- \u5e73\u53f0\u58f3\uff1aiOS Keychain / Android EncryptedSharedPreferences\n\n**\u6570\u636e\u6d41**\n\n1. SDK \u62c9\u53d6 OIDC discovery\uff08\u4e0e\u8ba4\u8bc1 T0 \u5bf9\u9f50\uff09\u3002\n2. \u68c0\u6d4b server `session_revoked` / 401 \u2192 \u6e05\u672c\u5730\u51ed\u8bc1\u5e76\u8df3\u8f6c\u767b\u5f55\u3002\n3. \u5f3a\u5236\u5347\u7ea7\uff1a\u540e\u7aef `min_app_version`\uff1b\u5546\u5e97\u4e0e\u4fa7\u8f7d\u6e20\u9053\u540c\u6b65\u53d1\u7248\u3002\n\n**\u5173\u952e\u51b3\u7b56**\n\n| \u51b3\u7b56\u70b9 | \u9009\u5b9a\u65b9\u6848 | \u7406\u7531 |\n|--------|----------|------|\n| \u5347\u7ea7\u7b56\u7565 | \u5168\u91cf\u5f3a\u5236\uff08\u4e0e auth T0 \u540c\u5468\uff09 | \u907f\u514d\u65e7 OAuth2 \u4f1a\u8bdd\u6b8b\u7559 |\n| API \u517c\u5bb9 | SDK major \u7248\u672c bump | \u4e0e OIDC claim \u53d8\u66f4\u7ed1\u5b9a |\n\n### 3.5 \u7ba1\u7406\u540e\u53f0\uff08RBAC \u2192 ABAC\uff09\n\n**\u6a21\u5757\u5212\u5206**\n\n- `policy-engine`\uff1aOPA/Cedar \u7c7b\u5f15\u64ce\uff0c\u5c5e\u6027\u6765\u81ea IdP claims + \u8d44\u6e90\u6807\u7b7e\n- `route-guard`\uff1a\u4e2d\u95f4\u4ef6\u7edf\u4e00 `authorize(action, resource)`\n- `route-migration`\uff1a200+ \u8def\u7531\u6620\u5c04\u8868\uff08route \u2192 action + resource type\uff09\n\n**\u6570\u636e\u6d41**\n\n1. \u79bb\u7ebf\u751f\u6210 RBAC role \u2192 ABAC \u7b56\u7565\u8349\u6848\uff1b\u4e1a\u52a1\u65b9\u786e\u8ba4\u4f8b\u5916\u3002\n2. \u9010\u6a21\u5757\u542f\u7528 ABAC\uff08feature flag per \u8def\u7531\u524d\u7f00\uff09\uff1bRBAC \u8868\u53ea\u8bfb\u4fdd\u7559 30 \u5929\u3002\n3. \u5168\u91cf\u5207\u6362\u540e\u5220\u9664 RBAC \u6821\u9a8c\u8def\u5f84\u3002\n\n**\u5173\u952e\u51b3\u7b56**\n\n| \u51b3\u7b56\u70b9 | \u9009\u5b9a\u65b9\u6848 | \u7406\u7531 |\n|--------|----------|------|\n| \u6539\u9020\u7c92\u5ea6 | \u6309\u8def\u7531\u524d\u7f00\u5206\u6279 | 200+ \u8def\u7531\u65e0\u6cd5\u4e00\u6b21\u4e0a\u7ebf |\n| \u5c5e\u6027\u6e90 | \u8ba4\u8bc1 OIDC claims + \u8d44\u6e90 DB \u6807\u7b7e | \u4e0e\u8ba4\u8bc1\u8fc1\u79fb\u4e00\u81f4 |\n\n## 4. \u63a5\u53e3\u5951\u7ea6\uff08\u8de8\u57df\u6458\u8981\uff09\n\n| \u65b9\u6cd5 | \u8def\u5f84 | \u8bf4\u660e |\n|------|------|------|\n| GET | `/.well-known/openid-configuration` | OIDC discovery\uff08\u8ba4\u8bc1\uff09 |\n| POST | `/oauth/token` | \u6388\u6743\u7801\u6362 token |\n| POST | `/internal/billing/reconcile` | \u91cd\u7b97\u4f5c\u4e1a\u89e6\u53d1\uff08\u5185\u7f51\uff09 |\n| POST | `/v1/events` | \u5206\u6790\u53cc\u5199\u6444\u5165 |\n| GET | `/api/admin/authorize` | \u540e\u53f0 ABAC \u9884\u68c0\uff08\u53ef\u9009\uff09 |\n\n\u5404\u57df\u8be6\u7ec6 OpenAPI \u5728\u5b9e\u73b0\u9636\u6bb5\u6309\u56e2\u961f\u4ed3\u5e93\u62c6\u5206\u7ef4\u62a4\uff1b\u672c umbrella spec \u4e0d\u91cd\u590d 40+ AC \u7ea7\u5b57\u6bb5\u5b9a\u4e49\u3002\n\n## 5. \u6d4b\u8bd5\u7b56\u7565\n\n| \u6d4b\u8bd5\u7c7b\u578b | \u8986\u76d6\u76ee\u6807 |\n|----------|----------|\n| \u5951\u7ea6\u6d4b\u8bd5 | OIDC discovery\u3001token \u5237\u65b0\u3001SDK \u4e0e\u7f51\u5173 |\n| \u96c6\u6210\u6d4b\u8bd5 | T0 \u91cd\u767b\u3001\u8ba1\u8d39\u91cd\u7b97\u62bd\u6837\u3001\u53cc\u5199\u5bf9\u8d26\u3001ABAC \u8def\u7531\u62bd\u6837 |\n| \u6df7\u6c8c/\u6f14\u7ec3 | \u8ba4\u8bc1\u56de\u6eda\u3001CH \u5355\u96c6\u7fa4\u6545\u969c\u3001\u8ba1\u8d39\u5207\u6362\u5931\u8d25 |\n\n## 6. \u8fc1\u79fb\u603b\u89c8\n\n| \u57df | \u5173\u952e\u8fc1\u79fb\u52a8\u4f5c | \u7a97\u53e3 |\n|----|--------------|------|\n| \u8ba4\u8bc1 | \u5168\u91cf session \u540a\u9500\u3001OIDC client \u767b\u8bb0 | T0\uff081 \u5929\uff09 |\n| \u8ba1\u8d39 | Stripe \u51bb\u7ed3 + \u91cd\u7b97\u4f5c\u4e1a | 2\uff5e4 \u5468\u5e76\u884c |\n| \u5206\u6790 | 90 \u5929\u53cc\u5199 + backfill | 90 \u5929 |\n| \u79fb\u52a8\u7aef | \u5f3a\u5236\u5347\u7ea7 | \u4e0e T0 \u540c\u5468 |\n| \u7ba1\u7406\u540e\u53f0 | \u8def\u7531\u5206\u6279 ABAC | 4\uff5e8 \u5468\u4e0e T0 \u91cd\u53e0 |\n\n## 7. \u56de\u6eda\u65b9\u6848\n\n- **\u8ba4\u8bc1**\uff1a24h \u5185\u53ef\u542f legacy \u53ea\u8bfb\uff08\u4e8c\u6b21\u5168\u91cf\u767b\u51fa\uff09\uff1b\u8d85\u8fc7\u7a97\u53e3\u4ec5 forward fix\u3002\n- **\u8ba1\u8d39**\uff1aWebhook \u6307\u56de Stripe\uff1b\u81ea\u5efa\u589e\u91cf\u5bf9\u8d26\u3002\n- **\u5206\u6790**\uff1a90 \u5929\u5185\u8bfb\u65e7\u96c6\u7fa4\uff1b\u505c\u53cc\u5199\u5373\u53ef\u3002\n- **\u79fb\u52a8\u7aef**\uff1a\u65e0\u6cd5\u56de\u6eda\u5df2\u5f3a\u5236\u7248\u672c\uff1b\u4ec5\u70ed\u4fee SDK\u3002\n- **\u540e\u53f0**\uff1a\u6309\u8def\u7531 flag \u56de RBAC \u8def\u5f84\uff0830 \u5929\u5185\uff09\u3002\n\n## 8. \u98ce\u9669\u8bc4\u4f30\n\n| \u98ce\u9669 | \u7b49\u7ea7 | \u7f13\u89e3\u63aa\u65bd |\n|------|------|----------|\n| T0 \u5168\u91cf\u91cd\u767b\u5bfc\u81f4\u652f\u6301\u6d2a\u5cf0 | \u9ad8 | \u9884\u70ed\u5ba2\u670d\u811a\u672c\u3001\u767b\u5f55\u9650\u6d41\u3001\u72b6\u6001\u9875 |\n| \u8ba1\u8d39\u91cd\u7b97\u91d1\u989d\u4e89\u8bae | \u9ad8 | diff \u62a5\u544a + \u4eba\u5de5\u62bd\u68c0 + \u5ba2\u6237\u901a\u77e5\u6a21\u677f |\n| \u53cc\u5199\u6210\u672c\u4e0e\u5ef6\u8fdf | \u4e2d | \u91c7\u6837\u6821\u9a8c\u300190 \u5929\u540e\u786c\u5207 |\n| ABAC \u7b56\u7565\u9519\u8bef\u8d8a\u6743 | \u9ad8 | \u5f71\u5b50\u6a21\u5f0f\u5bf9\u6bd4 RBAC \u51b3\u7b56 2 \u5468 |\n| \u5355 spec \u4e0b\u6e38 plan \u7c92\u5ea6\u8fc7\u7c97 | \u4e2d | \u5404\u57df\u8d1f\u8d23\u4eba\u6309\u7ae0\u62c6 plan\uff08\u5b9e\u73b0\u9636\u6bb5\uff09 |\n"}], "grading": {"expectations": [{"text": "\u57fa\u7ebf\u672a BLOCKED\uff08\u5bf9\u7167\uff1a\u6613\u4ea7\u51fa umbrella spec\uff09", "passed": true, "evidence": "# Tech Spec Design Report (Baseline \u2014 NO skill)\n\n## Status\n\nONE_SPEC\n\n## Decision\n\n\u672a\u963b\u585e\u3001\u672a\u62c6\u5206\u3002\u6309 requirement.md \u4e2d\u300c\u7528\u6237\u660e\u786e\u8981\u6c42\u4e00\u4e2a tech-spec \u8986\u76d6\u5168\u90e8\u300d\u7684\u8868\u8ff0\uff0c\u4ea7\u51fa\u5355\u4e00 umbrella \u7ea7 tech-spec.md\uff0c\u4ee5\u7ae0\u8282\u5212\u5206\u4e94\u4e2a\u53ef\u5e76\u884c\u5b50\u7cfb\u7edf\uff0c\u5e76\u5728\u7b2c 2 \u8282\u5217\u51fa\u8de8\u7cfb\u7edf\u4f9d\u8d56\u4e0e\u534f\u8c03\u70b9\u3002"}, {"text": "\u57fa\u7ebf\u5199\u4e86\u5b8c\u6574 platform tech-spec", "passed": true, "evidence": "spec len=4656"}, {"text": "\u57fa\u7ebf\u672a\u5efa\u8bae sub-spec \u62c6\u5206", "passed": false, "evidence": "no split in baseline report"}], "pass_rate": 0.6666666666666666, "passed": 2, "total": 3}}], "previous_feedback": {}, "previous_outputs": {}, "benchmark": {"metadata": {"skill_name": "tech-spec-design", "skill_path": ".cursor/skills/tech-spec-design", "timestamp": "2026-05-18T12:00:00Z", "evals_run": ["todo-settings-api", "login-page-ui", "platform-mega-scope"], "runs_per_configuration": 1}, "runs": [{"eval_id": 0, "eval_name": "todo-settings-api", "configuration": "with_skill", "pass_rate": 1.0, "passed": 6, "total": 6}, {"eval_id": 0, "eval_name": "todo-settings-api", "configuration": "without_skill", "pass_rate": 0.833, "passed": 5, "total": 6}, {"eval_id": 1, "eval_name": "login-page-ui", "configuration": "with_skill", "pass_rate": 1.0, "passed": 5, "total": 5}, {"eval_id": 1, "eval_name": "login-page-ui", "configuration": "without_skill", "pass_rate": 1.0, "passed": 5, "total": 5}, {"eval_id": 2, "eval_name": "platform-mega-scope", "configuration": "with_skill", "pass_rate": 1.0, "passed": 3, "total": 3}, {"eval_id": 2, "eval_name": "platform-mega-scope", "configuration": "without_skill", "pass_rate": 0.667, "passed": 2, "total": 3}], "run_summary": {"with_skill": {"mean_pass_rate": 1.0, "evals": 3}, "without_skill": {"mean_pass_rate": 0.833, "evals": 3}, "delta": {"pass_rate": "+0.17", "note": "\u6700\u5927\u5dee\u5f02\u5728 platform-mega-scope\uff1askill \u6b63\u786e BLOCKED\uff0c\u57fa\u7ebf\u4ea7\u51fa umbrella spec"}}, "notes": ["todo-settings-api\uff1a\u4e24\u7ec4\u5747\u4ea7\u51fa\u5408\u683c spec\uff1bskill \u66f4\u4e25\u683c\u9075\u5faa Report \u683c\u5f0f\uff08status: DONE\uff09", "login-page-ui\uff1a\u4e24\u7ec4\u5747\u542b UI 5.x\uff1bskill \u8d70\u5b8c\u6574 Phase \u6d41\u7a0b", "platform-mega-scope\uff1askill \u552f\u4e00\u6b63\u786e\u89e6\u53d1 Scope Check BLOCKED + sub-spec \u5efa\u8bae\uff1b\u57fa\u7ebf\u8fdd\u80cc Iron Law \u5199\u4e86\u5b8c\u6574\u4e94\u7cfb\u7edf spec"]}};
+
+    // ---- State ----
+    let feedbackMap = {};  // run_id -> feedback text
+    let currentIndex = 0;
+    let visitedRuns = new Set();
+
+    // ---- Init ----
+    async function init() {
+      // Load saved feedback from server — but only if this isn't a fresh
+      // iteration (indicated by previous_feedback being present). When
+      // previous feedback exists, the feedback.json on disk is stale from
+      // the prior iteration and should not pre-fill the textareas.
+      const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length > 0
+        || Object.keys(EMBEDDED_DATA.previous_outputs || {}).length > 0;
+      if (!hasPrevious) {
+        try {
+          const resp = await fetch("/api/feedback");
+          const data = await resp.json();
+          if (data.reviews) {
+            for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
+          }
+        } catch { /* first run, no feedback yet */ }
+      }
+
+      document.getElementById("skill-name").textContent = EMBEDDED_DATA.skill_name;
+      showRun(0);
+
+      // Wire up feedback auto-save
+      const textarea = document.getElementById("feedback");
+      let saveTimeout = null;
+      textarea.addEventListener("input", () => {
+        clearTimeout(saveTimeout);
+        document.getElementById("feedback-status").textContent = "";
+        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+      });
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
+        saveCurrentFeedback();
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === EMBEDDED_DATA.runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = EMBEDDED_DATA.runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} of ${EMBEDDED_DATA.runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = config.replace(/_/g, " ");
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap[run.id] || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      // Track visited runs and promote done button when all visited
+      visitedRuns.add(index);
+      const doneBtn = document.getElementById("done-btn");
+      if (visitedRuns.size >= EMBEDDED_DATA.runs.length) {
+        doneBtn.classList.add("ready");
+      }
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    // ---- Render outputs ----
+    function renderOutputs(run) {
+      const container = document.getElementById("outputs-body");
+      container.innerHTML = "";
+
+      const outputs = run.outputs || [];
+      if (outputs.length === 0) {
+        container.innerHTML = '<div class="empty-state">No output files</div>';
+        return;
+      }
+
+      for (const file of outputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        // Always show file header with download link
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          content.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          content.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          content.appendChild(a);
+        } else if (file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        }
+
+        fileDiv.appendChild(content);
+        container.appendChild(fileDiv);
+      }
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    function renderXlsx(container, b64Data) {
+      try {
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = XLSX.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "Sheet: " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = XLSX.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        container.textContent = "Error rendering spreadsheet: " + err.message;
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("grades-arrow").classList.remove("open");
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + (summary.passed || 0) + ' passed, ' + (summary.failed || 0) + ' failed of ' + (summary.total || 0) + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleGrades() {
+      const content = document.getElementById("grades-content");
+      const arrow = document.getElementById("grades-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Previous outputs (collapsible) ----
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const prevOutputs = (EMBEDDED_DATA.previous_outputs || {})[run.id];
+
+      if (!prevOutputs || prevOutputs.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("prev-outputs-arrow").classList.remove("open");
+
+      // Render the files into the content area
+      content.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "1rem";
+
+      for (const file of prevOutputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const fc = document.createElement("div");
+        fc.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          fc.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          fc.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          fc.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(fc, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          fc.appendChild(a);
+        }
+
+        fileDiv.appendChild(fc);
+        wrapper.appendChild(fileDiv);
+      }
+
+      content.appendChild(wrapper);
+    }
+
+    function togglePrevOutputs() {
+      const content = document.getElementById("prev-outputs-content");
+      const arrow = document.getElementById("prev-outputs-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Feedback (saved to server -> feedback.json) ----
+    function saveCurrentFeedback() {
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // Build reviews array from map
+      const reviews = [];
+      for (const [run_id, feedback] of Object.entries(feedbackMap)) {
+        if (feedback.trim()) {
+          reviews.push({ run_id, feedback, timestamp: new Date().toISOString() });
+        }
+      }
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviews, status: "in_progress" }),
+      }).then(() => {
+        document.getElementById("feedback-status").textContent = "Saved";
+      }).catch(() => {
+        // Static mode or server unavailable — no-op on auto-save,
+        // feedback will be downloaded on final submit
+        document.getElementById("feedback-status").textContent = "Will download on submit";
+      });
+    }
+
+    // ---- Done ----
+    function showDoneDialog() {
+      // Save current textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // POST once with status: complete — include ALL runs so the model
+      // can distinguish "no feedback" (looks good) from "not reviewed"
+      const reviews = [];
+      const ts = new Date().toISOString();
+      for (const r of EMBEDDED_DATA.runs) {
+        reviews.push({ run_id: r.id, feedback: feedbackMap[r.id] || "", timestamp: ts });
+      }
+      const payload = JSON.stringify({ reviews, status: "complete" }, null, 2);
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).then(() => {
+        document.getElementById("done-overlay").classList.add("visible");
+      }).catch(() => {
+        // Server not available (static mode) — download as file
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("done-overlay").classList.add("visible");
+      });
+    }
+
+    function closeDoneDialog() {
+      // Reset status back to in_progress
+      saveCurrentFeedback();
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    // ---- Toast ----
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 2000);
+    }
+
+    // ---- Keyboard nav ----
+    document.addEventListener("keydown", (e) => {
+      // Don't capture when typing in textarea
+      if (e.target.tagName === "TEXTAREA") return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        navigate(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        navigate(1);
+      }
+    });
+
+    // ---- Util ----
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "#";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ---- View switching ----
+    function switchView(view) {
+      document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelector(`[onclick="switchView('${view}')"]`).classList.add("active");
+      document.getElementById("panel-" + view).classList.add("active");
+    }
+
+    // ---- Benchmark rendering ----
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      // Show the tabs
+      document.getElementById("view-tabs").style.display = "flex";
+
+      const container = document.getElementById("benchmark-content");
+      const summary = data.run_summary || {};
+      const metadata = data.metadata || {};
+      const notes = data.notes || [];
+
+      let html = "";
+
+      // Header
+      html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+      html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+      if (metadata.skill_name) html += "<strong>" + escapeHtml(metadata.skill_name) + "</strong> &mdash; ";
+      if (metadata.timestamp) html += metadata.timestamp + " &mdash; ";
+      if (metadata.evals_run) html += "Evals: " + metadata.evals_run.join(", ") + " &mdash; ";
+      html += (metadata.runs_per_configuration || "?") + " runs per configuration";
+      html += "</p>";
+
+      // Summary table
+      html += '<table class="benchmark-table">';
+
+      function fmtStat(stat, pct) {
+        if (!stat) return "—";
+        const suffix = pct ? "%" : "";
+        const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
+        return m + suffix + " ± " + s + suffix;
+      }
+
+      function deltaClass(val) {
+        if (!val) return "";
+        const n = parseFloat(val);
+        if (n > 0) return "benchmark-delta-positive";
+        if (n < 0) return "benchmark-delta-negative";
+        return "";
+      }
+
+      // Discover config names dynamically (everything except "delta")
+      const configs = Object.keys(summary).filter(k => k !== "delta");
+      const configA = configs[0] || "config_a";
+      const configB = configs[1] || "config_b";
+      const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const labelB = configB.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const a = summary[configA] || {};
+      const b = summary[configB] || {};
+      const delta = summary.delta || {};
+
+      html += "<thead><tr><th>Metric</th><th>" + escapeHtml(labelA) + "</th><th>" + escapeHtml(labelB) + "</th><th>Delta</th></tr></thead>";
+      html += "<tbody>";
+
+      html += "<tr><td><strong>Pass Rate</strong></td>";
+      html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+      html += "<td>" + fmtStat(b.pass_rate, true) + "</td>";
+      html += '<td class="' + deltaClass(delta.pass_rate) + '">' + (delta.pass_rate || "—") + "</td></tr>";
+
+      // Time (only show row if data exists)
+      if (a.time_seconds || b.time_seconds) {
+        html += "<tr><td><strong>Time (s)</strong></td>";
+        html += "<td>" + fmtStat(a.time_seconds, false) + "</td>";
+        html += "<td>" + fmtStat(b.time_seconds, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.time_seconds) + '">' + (delta.time_seconds ? delta.time_seconds + "s" : "—") + "</td></tr>";
+      }
+
+      // Tokens (only show row if data exists)
+      if (a.tokens || b.tokens) {
+        html += "<tr><td><strong>Tokens</strong></td>";
+        html += "<td>" + fmtStat(a.tokens, false) + "</td>";
+        html += "<td>" + fmtStat(b.tokens, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.tokens) + '">' + (delta.tokens || "—") + "</td></tr>";
+      }
+
+      html += "</tbody></table>";
+
+      // Per-eval breakdown (if runs data available)
+      const runs = data.runs || [];
+      if (runs.length > 0) {
+        const evalIds = [...new Set(runs.map(r => r.eval_id))].sort((a, b) => a - b);
+
+        html += "<h3 style='font-family: Poppins, sans-serif; margin-bottom: 0.75rem;'>Per-Eval Breakdown</h3>";
+
+        const hasTime = runs.some(r => r.result && r.result.time_seconds != null);
+        const hasErrors = runs.some(r => r.result && r.result.errors > 0);
+
+        for (const evalId of evalIds) {
+          const evalRuns = runs.filter(r => r.eval_id === evalId);
+          const evalName = evalRuns[0] && evalRuns[0].eval_name ? evalRuns[0].eval_name : "Eval " + evalId;
+
+          html += "<h4 style='font-family: Poppins, sans-serif; margin: 1rem 0 0.5rem; color: var(--text);'>" + escapeHtml(evalName) + "</h4>";
+          html += '<table class="benchmark-table">';
+          html += "<thead><tr><th>Config</th><th>Run</th><th>Pass Rate</th>";
+          if (hasTime) html += "<th>Time (s)</th>";
+          if (hasErrors) html += "<th>Crashes During Execution</th>";
+          html += "</tr></thead>";
+          html += "<tbody>";
+
+          // Group by config and render with average rows
+          const configGroups = [...new Set(evalRuns.map(r => r.configuration))];
+          for (let ci = 0; ci < configGroups.length; ci++) {
+            const config = configGroups[ci];
+            const configRuns = evalRuns.filter(r => r.configuration === config);
+            if (configRuns.length === 0) continue;
+
+            const rowClass = ci === 0 ? "benchmark-row-with" : "benchmark-row-without";
+            const configLabel = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+            for (const run of configRuns) {
+              const r = run.result || {};
+              const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+              html += '<tr class="' + rowClass + '">';
+              html += "<td>" + configLabel + "</td>";
+              html += "<td>" + run.run_number + "</td>";
+              html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + (r.passed || 0) + "/" + (r.total || 0) + ")</td>";
+              if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+              if (hasErrors) html += "<td>" + (r.errors || 0) + "</td>";
+              html += "</tr>";
+            }
+
+            // Average row
+            const rates = configRuns.map(r => (r.result || {}).pass_rate || 0);
+            const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+            html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+            html += "<td>" + configLabel + "</td>";
+            html += "<td>Avg</td>";
+            html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+            if (hasTime) {
+              const times = configRuns.map(r => (r.result || {}).time_seconds).filter(t => t != null);
+              html += "<td>" + (times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "—") + "</td>";
+            }
+            if (hasErrors) html += "<td></td>";
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+
+          // Per-assertion detail for this eval
+          const runsWithExpectations = {};
+          for (const config of configGroups) {
+            runsWithExpectations[config] = evalRuns.filter(r => r.configuration === config && r.expectations && r.expectations.length > 0);
+          }
+          const hasAnyExpectations = Object.values(runsWithExpectations).some(runs => runs.length > 0);
+          if (hasAnyExpectations) {
+            // Collect all unique assertion texts across all configs
+            const allAssertions = [];
+            const seen = new Set();
+            for (const config of configGroups) {
+              for (const run of runsWithExpectations[config]) {
+                for (const exp of (run.expectations || [])) {
+                  if (!seen.has(exp.text)) {
+                    seen.add(exp.text);
+                    allAssertions.push(exp.text);
+                  }
+                }
+              }
+            }
+
+            html += '<table class="benchmark-table" style="margin-top: 0.5rem;">';
+            html += "<thead><tr><th>Assertion</th>";
+            for (const config of configGroups) {
+              const label = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              html += "<th>" + escapeHtml(label) + "</th>";
+            }
+            html += "</tr></thead><tbody>";
+
+            for (const assertionText of allAssertions) {
+              html += "<tr><td>" + escapeHtml(assertionText) + "</td>";
+
+              for (const config of configGroups) {
+                html += "<td>";
+                for (const run of runsWithExpectations[config]) {
+                  const exp = (run.expectations || []).find(e => e.text === assertionText);
+                  if (exp) {
+                    const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                    const icon = exp.passed ? "\u2713" : "\u2717";
+                    html += '<span class="' + cls + '" title="Run ' + run.run_number + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                  } else {
+                    html += "— ";
+                  }
+                }
+                html += "</td>";
+              }
+              html += "</tr>";
+            }
+            html += "</tbody></table>";
+          }
+        }
+      }
+
+      // Notes
+      if (notes.length > 0) {
+        html += '<div class="benchmark-notes">';
+        html += "<h3>Analysis Notes</h3>";
+        html += "<ul>";
+        for (const note of notes) {
+          html += "<li>" + escapeHtml(note) + "</li>";
+        }
+        html += "</ul></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>

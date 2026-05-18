@@ -1,0 +1,24 @@
+status: DONE
+files_produced:
+  - .autopilot/todo-settings-api/tech-spec.md
+next_stage_suggestion: plan-stories
+affected_modules:
+  - sample-api/alembic/
+  - sample-api/app/db.py
+  - sample-api/app/models/user.py
+  - sample-api/app/schemas/notification_settings.py
+  - sample-api/app/auth/
+  - sample-api/app/routers/notification_settings.py
+  - sample-api/app/main.py
+  - sample-api/tests/
+key_decisions:
+  - 数据库迁移: Alembic 版本化迁移 — 用户 Phase 2 明确采用 Alembic，不用启动时 ALTER TABLE
+  - PUT 语义: 全量两字段必填，不支持部分更新 — 用户 Phase 2 明确；Pydantic 无默认值字段 + AC4
+  - 存储: users 表两列 — requirement 已定
+migration_required: true
+rollback_plan_summary: 应用回滚后执行 alembic downgrade 删除 notify_email/notify_push 列；偏好数据随列删除，无下游依赖
+reviewer_triggered: true
+reviewer_rounds: 1
+concerns:
+  - fixture 的 sample-api 当前仅有 /health 占位；方案含最小 JWT/users 骨架以满足 requirement 上下文，dev-execution 需一并落地
+  - Reviewer 在 eval 子 agent 会话内以内联 Phase 6 自检完成（满足迁移+接口契约触发条件），Status: Approved

@@ -1,0 +1,23 @@
+Baseline eval (NO skill) — login-page-ui
+========================================
+
+Working directory: fixtures/login-page-ui
+Explored: DemoApp/ (Swift UIKit, existing Login/Phone/Mock implementation)
+Inputs: .autopilot/login-page/requirement.md, inputs/prd-requirements.md
+User prefs applied: URLProtocol mock | new LoginViewController | push phone login page
+
+Outputs
+-------
+tech-spec.md:
+  /Users/linxiaopo/Desktop/Autopolit-AI-Coding/.cursor/skills/tech-spec-design-workspace/iteration-1/login-page-ui/without_skill/outputs/tech-spec.md
+
+report.txt:
+  /Users/linxiaopo/Desktop/Autopolit-AI-Coding/.cursor/skills/tech-spec-design-workspace/iteration-1/login-page-ui/without_skill/outputs/report.txt
+
+Summary
+-------
+- Produced tech-spec for login-page covering AC1–AC7: main login screen + phone SMS flow.
+- Architecture: MockURLProtocol + MockRouter (6 APIs), LoginViewController (new), PhoneLoginViewController via navigation push, token in UserDefaults.
+- UI section maps PRD tokens (#F5F6F8 bg, 80×80 logo, #C8102E buttons 48pt/8pt radius, 12pt agreement area) with view hierarchy, components, interaction table, and styles.
+- Key decisions table documents user-aligned choices (URLProtocol, new VC, push).
+- Noted gap: fixture references mock-api-login.md but file absent; contract derived from requirement + DemoApp MockRouter.

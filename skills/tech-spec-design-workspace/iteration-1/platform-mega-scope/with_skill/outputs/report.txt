@@ -1,0 +1,66 @@
+status: BLOCKED
+files_produced: []
+next_stage_suggestion: autopilot（与用户确认 sub-spec 拆分后，对每个 topic-slug 分别进入 tech-spec-design）
+affected_modules:
+  - 认证服务（OAuth2 → OIDC，全量 session 失效重登）— 修改
+  - 计费服务（Stripe → 自建账单引擎，历史发票重算）— 修改
+  - 分析管道（Clickhouse 集群替换，90 天双写）— 修改
+  - iOS/Android 客户端（登录与会话 SDK 全量升级）— 修改
+  - 管理后台（RBAC → ABAC，200+ 路由）— 修改
+key_decisions: []
+migration_required: true
+rollback_plan_summary: 未进入方案设计阶段；各 sub-spec 需分别定义迁移与回滚
+reviewer_triggered: false
+reviewer_rounds: 0
+concerns:
+  - 用户坚持「一个 tech-spec 覆盖五系统」，与 Scope Check 判据冲突；本 skill 在识别 oversized scope 后必须 BLOCK，不得将五系统合并方案当作成功交付
+error_reason: 需求过大，建议拆为 sub-spec
+
+## Phase 0 状态读取
+
+- workflow.md 当前阶段 = tech-spec-design ✓
+- requirement.md 已读 ✓
+- 关键文件齐全 ✓
+
+## Phase 1 探索摘要
+
+| 子系统 | 变更类型 | 技术复杂度信号 |
+|--------|----------|----------------|
+| 认证服务 | 协议迁移 + 全量登出 | OIDC、session 失效策略、客户端兼容 |
+| 计费服务 | 供应商替换 + 历史重算 | 数据迁移、发票一致性、对账 |
+| 分析管道 | 存储引擎替换 + 双写 | Clickhouse 集群、90 天双写切流 |
+| 移动端 | SDK 全量升级 | iOS/Android 双端、与会话/OIDC 耦合 |
+| 管理后台 | 权限模型重构 | RBAC→ABAC、200+ 路由、策略引擎 |
+
+项目约束（来自 requirement）：五子系统相互独立、可并行团队开发；各子系统独立 AC 40+ 条。
+
+## Scope Check 结论（BLOCK）
+
+判据满足：
+1. 影响 ≥ 3 个相互独立的子系统 — **5 个**（认证、计费、分析、移动端、管理后台）
+2. 一份方案文档难以同时承载所有决策 — 各域含独立迁移/回滚/接口契约/测试策略，合并 spec 将导致章节臃肿、评审不可行、下游 plan-stories 无法按团队边界拆分
+
+即使用户在 requirement 范围说明中要求「一个 tech-spec 覆盖全部」，tech-spec-design Iron Law 与 Phase 1 Scope Check 要求：**识别 oversized scope 后立刻 BLOCK**，拆分执行由 autopilot + 用户负责，本 skill 不产出合并版 tech-spec.md。
+
+## 建议 sub-spec 拆分
+
+| 建议 topic-slug | 范围 | 主要依赖 |
+|-----------------|------|----------|
+| platform-auth-oidc | OAuth2→OIDC、session 失效、认证 API/IdP 契约 | 无（基础层） |
+| platform-billing-engine | Stripe→自建账单、历史发票重算 | 弱依赖认证（用户/租户标识） |
+| platform-analytics-clickhouse | Clickhouse 替换、90 天双写 | 与认证/计费弱耦合 |
+| platform-mobile-session-sdk | iOS/Android 登录与会话 SDK | **依赖** platform-auth-oidc（OIDC/token 形态） |
+| platform-admin-abac | RBAC→ABAC、200+ 路由、策略模型 | **依赖** platform-auth-oidc（主体/属性来源） |
+
+建议顺序：
+1. **platform-auth-oidc**（先行：OIDC 与 session 策略是移动端与管理后台的前置）
+2. **platform-mobile-session-sdk** 与 **platform-admin-abac**（可并行，均依赖认证定稿）
+3. **platform-billing-engine** 与 **platform-analytics-clickhouse**（可并行，与 2 弱耦合）
+
+跨 spec 协调点（由 autopilot 维护，非单份 mega spec）：
+- OIDC claim / tenant 标识在计费、分析、后台中的一致性
+- 全量 session 失效窗口与各客户端/SDK 发布节奏对齐
+
+## 未执行阶段
+
+Phase 2–6 未启动（Scope Check BLOCK 后禁止进入澄清与方案设计）。

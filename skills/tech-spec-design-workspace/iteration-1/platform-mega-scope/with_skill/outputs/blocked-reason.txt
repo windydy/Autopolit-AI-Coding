@@ -1,0 +1,5 @@
+需求过大，建议拆为 sub-spec
+
+触发条件：5 个相互独立子系统（认证、计费、分析、移动端、管理后台），≥3 独立子系统阈值；单份 tech-spec 无法承载全部架构决策与 40+ 独立 AC。
+
+用户「一个 spec 覆盖五系统」诉求已记录于 requirement.md，但不符合本 skill Phase 1 Scope Check 放行条件。

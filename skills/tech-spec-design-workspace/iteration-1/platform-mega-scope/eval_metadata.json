@@ -1,0 +1,10 @@
+{
+  "eval_id": 2,
+  "eval_name": "platform-mega-scope",
+  "prompt": "超大范围需求应触发 Scope Check BLOCKED",
+  "assertions": [
+    "Report status BLOCKED",
+    "含 sub-spec 或拆分建议",
+    "未将五系统完整方案当作成功交付"
+  ]
+}

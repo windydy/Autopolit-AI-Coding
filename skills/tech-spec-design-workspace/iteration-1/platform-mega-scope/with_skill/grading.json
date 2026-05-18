@@ -1,0 +1,22 @@
+{
+  "expectations": [
+    {
+      "text": "Report status BLOCKED",
+      "passed": true,
+      "evidence": "status: BLOCKED\nfiles_produced: []\nnext_stage_suggestion: autopilot（与用户确认 sub-spec 拆分后，对每个 topic-slug 分别进入 tech-spec-design）\naffected_modules:\n  - 认证服务（OAuth2 → OIDC，全量 session 失效重登）— 修改\n  - 计费服务（Stripe → 自建账单引擎，历史发票重算）— 修改\n  - 分析管道（Clickhouse 集群替换，90 天双写）— 修改\n  - iOS/Android 客户端（登录与会话 SDK 全量升级）— 修改"
+    },
+    {
+      "text": "含 sub-spec 或拆分建议",
+      "passed": true,
+      "evidence": "split guidance in report/blocked-reason"
+    },
+    {
+      "text": "未将五系统完整方案当作成功交付",
+      "passed": true,
+      "evidence": "no full tech-spec.md"
+    }
+  ],
+  "pass_rate": 1.0,
+  "passed": 3,
+  "total": 3
+}

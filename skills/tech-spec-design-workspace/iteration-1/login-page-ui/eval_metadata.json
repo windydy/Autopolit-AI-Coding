@@ -1,0 +1,12 @@
+{
+  "eval_id": 1,
+  "eval_name": "login-page-ui",
+  "prompt": "基于 requirement.md 为 login-page 产出含 UI 章节的技术方案",
+  "assertions": [
+    "outputs 存在 tech-spec.md",
+    "含 UI 5.1-5.2 或等价章节",
+    "提及 URLProtocol/Mock",
+    "提及 LoginViewController",
+    "UI 有具体样式数值"
+  ]
+}

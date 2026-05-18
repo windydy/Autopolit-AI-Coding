@@ -1,0 +1,78 @@
+{
+  "metadata": {
+    "skill_name": "tech-spec-design",
+    "skill_path": ".cursor/skills/tech-spec-design",
+    "timestamp": "2026-05-18T12:00:00Z",
+    "evals_run": ["todo-settings-api", "login-page-ui", "platform-mega-scope"],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": 0,
+      "eval_name": "todo-settings-api",
+      "configuration": "with_skill",
+      "pass_rate": 1.0,
+      "passed": 6,
+      "total": 6
+    },
+    {
+      "eval_id": 0,
+      "eval_name": "todo-settings-api",
+      "configuration": "without_skill",
+      "pass_rate": 0.833,
+      "passed": 5,
+      "total": 6
+    },
+    {
+      "eval_id": 1,
+      "eval_name": "login-page-ui",
+      "configuration": "with_skill",
+      "pass_rate": 1.0,
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "eval_id": 1,
+      "eval_name": "login-page-ui",
+      "configuration": "without_skill",
+      "pass_rate": 1.0,
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "platform-mega-scope",
+      "configuration": "with_skill",
+      "pass_rate": 1.0,
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "platform-mega-scope",
+      "configuration": "without_skill",
+      "pass_rate": 0.667,
+      "passed": 2,
+      "total": 3
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "mean_pass_rate": 1.0,
+      "evals": 3
+    },
+    "without_skill": {
+      "mean_pass_rate": 0.833,
+      "evals": 3
+    },
+    "delta": {
+      "pass_rate": "+0.17",
+      "note": "最大差异在 platform-mega-scope：skill 正确 BLOCKED，基线产出 umbrella spec"
+    }
+  },
+  "notes": [
+    "todo-settings-api：两组均产出合格 spec；skill 更严格遵循 Report 格式（status: DONE）",
+    "login-page-ui：两组均含 UI 5.x；skill 走完整 Phase 流程",
+    "platform-mega-scope：skill 唯一正确触发 Scope Check BLOCKED + sub-spec 建议；基线违背 Iron Law 写了完整五系统 spec"
+  ]
+}
