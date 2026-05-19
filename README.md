@@ -1,6 +1,6 @@
 # Autopilot AI 研发工作流
 
-将 `GOAL.md` 描述的 AI 研发工作流落地为一套可复用的 skill 与子 agent，跨运行时可用（Cursor / Claude Code / 独立 runtime）。
+描述的 AI 研发工作流落地为一套可复用的 skill 与子 agent，跨运行时可用（Cursor / Claude Code / 独立 runtime）。
 
 ## 快速开始
 
@@ -11,6 +11,7 @@
 > 用 autopilot 帮我做 <需求描述>
 
 autopilot 会主动询问你提供哪些素材（任意组合，至少一项）：
+
 - 口述描述
 - PRD 文档（本地文件路径）
 - Figma 链接
